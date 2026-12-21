@@ -5,7 +5,7 @@ TeXwing은 LaTeX를 유니코드로 실시간 변환하는 macOS 메뉴 막대 �
 | 입력 | 복사되는 텍스트 |
 | --- | --- |
 | `f(x) \in \mathbb{R}` | 𝑓(𝑥) ∈ ℝ |
-| `\alpha` | α |
+| `\alpha` | 𝛼 |
 | `\infty` | ∞ |
 
 ## 설치
@@ -56,7 +56,11 @@ Apple Silicon Mac과 macOS 26 이상이 필요합니다. [GitHub Releases](https
 
 ## 개발용 빌드
 
-전체 Xcode를 설치한 Apple Silicon Mac에서 `TeXwing.xcodeproj`를 열고 Debug 대상의 Signing & Capabilities에서 개발 팀을 선택한 뒤 실행합니다. Swift Package Manager가 Sparkle 2.11.0을 가져옵니다.
+수식 창과 Spotlight 미리보기는 `Native/`의 Rust 엔진을 공유합니다. 수식 변환과 자동완성 검색은 Mac에서 실행하며, 앱에 두 가지 글자 스타일의 사전과 명령어 899개를 내장합니다. 설치한 앱을 실행할 때는 Rust와 Node.js가 필요하지 않습니다.
+
+소스에서 빌드하려면 전체 Xcode와 [Rust 및 Cargo](https://rustup.rs/)가 필요합니다. Apple Silicon에서 Rust 1.80.1로 테스트했습니다. Intel을 포함하는 유니버설 빌드는 `rustup target add x86_64-apple-darwin`으로 해당 표준 라이브러리도 준비하세요.
+
+Apple Silicon Mac에서 `TeXwing.xcodeproj`를 열고 Debug 대상의 Signing & Capabilities에서 개발 팀을 선택한 뒤 실행합니다. Swift Package Manager가 Sparkle 2.11.0을 가져옵니다. Xcode와 명령줄 빌드는 모두 `Tools/build-native.sh`를 통해 `Native/Cargo.lock`에 고정한 의존성으로 Rust 정적 라이브러리를 빌드합니다.
 
 ```sh
 bash build.sh
@@ -65,8 +69,14 @@ bash Tests/VerifyAppcast.sh
 
 첫 명령은 수식 변환, 자동 완성, 단축키, App Intents, 화면과 다크 모드 로고를 검사하고 `dist/Local/TeXwing.app`을 생성합니다. 이 임시 서명 앱은 자동 업데이트가 꺼져 있고 Spotlight나 단축어와 통신하지 못할 수 있습니다. Apple Development 인증서로 빌드하려면 `bash Sign-Spotlight.command`를 실행합니다. 두 번째 명령은 일회용 테스트 키로 앱 ZIP과 업데이트 피드의 서명을 검사합니다.
 
-- JavaScript 소스를 수정했다면 `bash Tools/bundle.sh XcodeResources/Math.js`로 Xcode 리소스를 갱신합니다.
 - 아이콘 원본을 수정했다면 `xcrun swift Tools/MakeIcon.swift XcodeResources/TeXwing.icns`로 다시 생성합니다.
+
+### 엔진 검증
+
+- `bash build.sh`는 수학체와 일반체의 변환 결과, 경고, 명령어 899개와 후보 정렬 순서를 기존 엔진과 비교합니다. 세부 내용은 [호환성 검사](Tests/NativeParity/README.md)에 있습니다. 빈 인수를 받은 `\overset{}{}`, `\underset{}{}`, `\stackrel{}{}`는 잘못된 결과 문자열 `undefined`를 생략하고 인수 입력 안내를 표시합니다.
+- Rust 단위 테스트는 `cargo test --locked --manifest-path Native/Cargo.toml`로 실행합니다. C 인터페이스와 입력 길이, 중첩 깊이, 잘못된 수식 처리도 검사합니다.
+- MatTalX나 Sources/Adapter.js의 변환표를 수정하면 Node.js가 설치된 환경에서 `bash Tools/generate-native-data.sh`를 실행해 두 스타일의 사전과 기호 목록을 갱신합니다. `--check`를 붙이면 현재 파일과 비교합니다. 변환 함수의 동작이 바뀐 경우에는 Rust 파서도 수정합니다.
+- [AppKit 메모리 측정 방법](Tests/Memory/README.md)과 [측정값](Tests/Memory/medians.csv)을 참고하세요. XcodeResources/Math.js는 이 비교에 쓰는 1.0.1 기준 파일입니다.
 
 ## 배포와 자동 업데이트
 
@@ -85,7 +95,8 @@ bash Tools/release.sh --notarize "notary-profile"
 ## 출처
 
 - [LaTeX Project 문자 로고 안내](https://www.latex-project.org/about/logos/) · [LaTeX.svg 원본](https://commons.wikimedia.org/wiki/File:LaTeX_logo.svg) · pdfLaTeX로 조판한 공개 벡터에 크기 조절용 viewBox를 추가했습니다.
-- [MatTalX](https://github.com/samueleblanc/MatTalX) — © 2022 Samuel Leblanc, MIT. 원본 core.js, completion.js와 라이선스를 Vendor/MatTalX에 포함했습니다. 빌드 중 모듈 선언 제거 및 간격 확장 제한을 적용하고 Sources/Adapter.js를 연결합니다. 런타임은 JavaScriptCore입니다.
+- [MatTalX](https://github.com/samueleblanc/MatTalX) — © 2022 Samuel Leblanc, MIT. 원본 core.js, completion.js와 라이선스를 Vendor/MatTalX에 포함했습니다. MatTalX에서 추출한 사전을 Rust 엔진에 내장했습니다. JavaScriptCore는 기존 동작과 비교하는 테스트에서만 사용합니다.
+- [Rust 엔진 의존성 라이선스](XcodeResources/Rust-LICENSES.txt)
 - [Apple Spotlight 동작과 빠른 키](https://support.apple.com/ko-kr/guide/mac-help/mchl4953dfeb/mac) · [App Intents 개발 가이드](https://developer.apple.com/videos/play/wwdc2025/260/)
 - [AppKit의 NSGlassEffectView](https://developer.apple.com/documentation/appkit/nsglasseffectview) · [Spotlight 화면 참고 이미지](https://www.apple.com/newsroom/images/2025/09/new-versions-of-apples-software-platforms-are-available-today/article/Apple-OS-availability-macOS-Tahoe-26-Spotlight_big.jpg.large_2x.jpg)
 - [Sparkle](https://sparkle-project.org/) · [Sparkle 라이선스](XcodeResources/Sparkle-LICENSE.txt)

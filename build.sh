@@ -19,6 +19,7 @@ cp Info.plist "$APP/Contents/Info.plist"
 # A local build must not poll a production repository.
 plutil -remove SUFeedURL "$APP/Contents/Info.plist"
 plutil -remove SUPublicEDKey "$APP/Contents/Info.plist"
+cp XcodeResources/Rust-LICENSES.txt "$RES/"
 cp XcodeResources/Sparkle-LICENSE.txt "$RES/Sparkle-LICENSE.txt"
 cmp "$SPARKLE/LICENSE" "$RES/Sparkle-LICENSE.txt"
 mkdir -p "$APP/Contents/Frameworks"
@@ -26,9 +27,12 @@ framework="$APP/Contents/Frameworks/Sparkle.framework"
 ditto --norsrc "$FW/Sparkle.framework" "$framework"
 cp XcodeResources/LaTeX.svg "$RES/LaTeX.svg"
 cp Vendor/MatTalX/LICENSE "$RES/MatTalX-LICENSE.txt"
-bash Tools/bundle.sh "$RES/Math.js"
+bash Tools/build-native.sh "$BUILD/native" arm64
+flags+=(-import-objc-header "$ROOT/Native/include/TeXwingCore.h" "$BUILD/native/libtexwing_core.a" -Xlinker -dead_strip)
 xcrun swiftc "${flags[@]}" Sources/Engine.swift Tests/EngineTests.swift -o "$BUILD/Tests"
-"$BUILD/Tests" "$RES/Math.js"
+"$BUILD/Tests"
+# Link JavaScriptCore only in the independent compatibility test.
+bash Tests/NativeParity/run.sh "$BUILD/native/libtexwing_core.a"
 xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Engine.swift Sources/Updates.swift Sources/GlobalShortcut.swift Tests/ShortcutTests.swift -o "$BUILD/ShortcutTests"
 "$BUILD/ShortcutTests"
 xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Updates.swift Tests/UpdateTests.swift -o "$BUILD/UpdateTests"
@@ -51,14 +55,15 @@ fi
 printf '%s\n' '["AppIntent","AppShortcutsProvider","AppEntity","AppEnum","EntityQuery","EntityStringQuery"]' > "$BUILD/protocols.json"
 sources=("$ROOT"/Sources/*.swift)
 xcrun swiftc "${flags[@]}" "${testlink[@]}" -D TEST_INTENTS "${sources[@]}" Tests/SpotlightTests.swift -o "$BUILD/SpotlightTests"
-"$BUILD/SpotlightTests" "$RES/Math.js"
+"$BUILD/SpotlightTests"
 xcrun swiftc "${flags[@]}" "${testlink[@]}" -D TEST_INTENTS "${sources[@]}" Tests/PaletteTests.swift -o "$BUILD/PaletteTests"
-"$BUILD/PaletteTests" "$RES/Math.js"
+"$BUILD/PaletteTests" "$RES/LaTeX.svg"
 xcrun swiftc "${flags[@]}" -Xlinker -rpath -Xlinker @executable_path/../Frameworks -O -whole-module-optimization -module-name TeXwing \
     -const-gather-protocols-list "$BUILD/protocols.json" \
     -emit-const-values-path "$BUILD/TeXwing.swiftconstvalues" \
     "${sources[@]}" -o "$APP/Contents/MacOS/TeXwing"
 bash extract-intents.sh "$APP" "$BUILD/TeXwing.swiftconstvalues" "${sources[@]}"
+bash Tools/verify-native.sh "$APP"
 # Distribution builds use Xcode export in Tools/release.sh, never this development path.
 codesign --force --timestamp=none --sign "${SIGN_IDENTITY:--}" "$framework"
 if [[ "${SIGN_IDENTITY:--}" == "-" ]]; then

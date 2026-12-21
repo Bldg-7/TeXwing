@@ -4,7 +4,7 @@ import Foundation
 
 @main struct SpotlightTests {
     @MainActor static func main() async throws {
-        MathEngine.shared = MathEngine(url:URL(fileURLWithPath: CommandLine.arguments[1]))
+        MathEngine.shared = MathEngine()
         let query = TeXwingSymbolQuery()
         let suggested = try await query.suggestedEntities()
         let prefix = try await query.entities(matching:"al")

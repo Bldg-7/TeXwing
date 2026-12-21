@@ -2,6 +2,7 @@
 .build/
 dist/
 DerivedData/
+Native/target/
 xcuserdata/
 *.xcuserstate
 *.xcarchive

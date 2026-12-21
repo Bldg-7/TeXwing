@@ -24,7 +24,7 @@ struct PaletteTests {
     // Render only this app's content tree; no desktop capture, event posting or clipboard use.
     @MainActor static func main() {
         _ = NSApplication.shared
-        MathEngine.shared = MathEngine(url: URL(fileURLWithPath:CommandLine.arguments[1]))
+        MathEngine.shared = MathEngine()
         let resources = URL(fileURLWithPath:CommandLine.arguments[1]).deletingLastPathComponent()
         let palette = Palette(logoURL:resources.appendingPathComponent("LaTeX.svg"))
         let window = palette.panel

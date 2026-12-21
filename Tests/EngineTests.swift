@@ -2,7 +2,7 @@ import Foundation
 
 @main struct Tests {
     @MainActor static func main() {
-        let e = MathEngine(url: URL(fileURLWithPath: CommandLine.arguments[1]))
+        let e = MathEngine()
         var failed = 0, cases = 0
         func expect(_ ok: Bool, _ what: String) {
             cases += 1
@@ -31,8 +31,14 @@ import Foundation
             let result = e.convert(command)
             expect(result.text == symbol && result.warning == nil, "built-in shorthand \(command)")
         }
-        let standard = MathEngine(url:URL(fileURLWithPath: CommandLine.arguments[1]), italic:false)
+        let standard = MathEngine(italic: false)
         expect(standard.matching("\\alpha").first?.glyph == "α", "roman Greek")
+        expect(standard.convert("\\alpha + f(x)").text == "α + f(x)", "roman defaults")
+        expect(e.convert("\\alpha + f(x)").text == "𝛼 + 𝑓(𝑥)", "math defaults")
+        for source in ["\\overset{}{}", "\\underset{}{}", "\\stackrel{}{}"] {
+            let result = e.convert(source)
+            expect(result.text.isEmpty && result.warning == "인수를 입력하세요", "empty stack \(source)")
+        }
         let logo = "𝐿ᴬ𝑇ᴇ𝑋"
         for name in ["\\LaTeX", "\\Latex", "\\latex"] {
             let hint = e.matching(name).first

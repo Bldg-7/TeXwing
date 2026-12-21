@@ -1,0 +1,11 @@
+path,phase,js_MB,rust_MB,difference_of_medians_MB,paired_difference_median_MB
+mixed,base,4.703,4.736,-0.033,-0.033
+mixed,spotlight90,17.663,6.095,11.567,11.780
+mixed,spotlight_idle,17.663,6.095,11.567,11.780
+mixed,palette90,21.628,15.467,6.161,6.144
+mixed,palette450,21.874,15.828,6.046,6.013
+mixed,palette_idle,21.874,15.828,6.046,6.013
+direct,base,4.736,4.768,-0.033,0.016
+direct,palette90,22.595,15.140,7.455,7.439
+direct,palette450,21.939,15.533,6.406,6.390
+direct,palette_idle,21.939,15.533,6.406,6.390

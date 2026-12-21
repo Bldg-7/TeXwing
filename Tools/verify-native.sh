@@ -1,0 +1,12 @@
+#!/bin/bash
+# Check direct dependencies in every architecture, including Xcode's debug dylib.
+set -euo pipefail
+app=$1
+binary="$app/Contents/MacOS/TeXwing"
+files=("$binary")
+if [[ -f "$binary.debug.dylib" ]]; then files+=("$binary.debug.dylib"); fi
+deps=$(xcrun otool -arch all -L "${files[@]}")
+if [[ "$deps" == *JavaScriptCore.framework/* || -e "$app/Contents/Resources/Math.js" ]]; then
+    echo 'error: 앱에 이전 JavaScript 변환 엔진이 남아 있습니다.' >&2
+    exit 1
+fi

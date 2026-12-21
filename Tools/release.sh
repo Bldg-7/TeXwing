@@ -60,6 +60,7 @@ plutil -insert signingCertificate -string "$ids" "$options"
 plutil -insert teamID -string "$TEAM_ID" "$options"
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" -exportPath "$tmp/export"
 app="$tmp/export/TeXwing.app"
+bash Tools/verify-native.sh "$app"
 read_key() { plutil -extract "$1" raw -o - "$app/Contents/Info.plist"; }
 build=$(read_key CFBundleVersion)
 version=$(read_key CFBundleShortVersionString)

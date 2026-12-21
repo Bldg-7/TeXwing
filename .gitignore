@@ -1,0 +1,16 @@
+.DS_Store
+.build/
+dist/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.app
+*.zip
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.keychain*
+.env
+.env.*

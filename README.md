@@ -1,2 +1,91 @@
 # TeXwing
-LaTeX 수식을 유니코드 텍스트로 실시간 변환하는 macOS 메뉴 막대 앱
+
+TeXwing은 LaTeX를 유니코드로 실시간 변환하는 macOS 메뉴 막대 앱입니다. 수식 편집기가 없는 메신저나 메모 앱에도 복사한 기호를 그대로 붙여넣을 수 있습니다. 입력한 수식과 변환 결과는 Mac에서 처리합니다.
+
+| 입력 | 복사되는 텍스트 |
+| --- | --- |
+| `f(x) \in \mathbb{R}` | 𝑓(𝑥) ∈ ℝ |
+| `\alpha` | α |
+| `\infty` | ∞ |
+
+## 설치
+
+Apple Silicon Mac과 macOS 26 이상이 필요합니다. [GitHub Releases](https://github.com/Bldg-7/TeXwing/releases)에서 앱 ZIP을 내려받아 압축을 풀고 TeXwing.app을 응용 프로그램 폴더에 넣습니다. 앱 ZIP이 없는 경우 아래 개발용 빌드 안내를 참고하세요.
+
+## 수식 창
+
+1. TeXwing.app을 실행하고 메뉴 막대에서 함수 기호를 클릭하거나 기본 단축키 ⌥Space를 누릅니다. 앱은 백그라운드에서 시작하고 수식 창을 자동으로 띄우지 않습니다.
+2. `f(x) \in \mathbb{R}`를 입력하면 `𝑓(𝑥) ∈ ℝ`이 표시됩니다. Return으로 복사한 다음 원하는 앱에 ⌘V로 붙여넣으세요.
+3. 메뉴 막대 아이콘을 우클릭하거나 수식 창의 더 보기(…)를 누르면 **설정…**과 **종료**가 표시됩니다.
+
+### 설정
+
+**영문자를 수학체로 변환**은 기본으로 켜져 있습니다. 켜면 입력한 영문 변수 `f(x)`가 `𝑓(𝑥)`로 바뀌고 끄면 `f(x)`로 유지됩니다. 수식 창과 단축어에 공통으로 적용되며 선택은 앱을 닫아도 유지됩니다.
+
+**설정…**에서 현재 단축키를 클릭한 뒤 원하는 조합을 누릅니다. ⌘, ⌥, ⌃ 중 하나 이상과 다른 키를 조합하거나 F1–F20을 쓸 수 있습니다. Esc는 입력을 취소하고 **단축키 초기화**는 ⌥Space를 다시 지정합니다. 등록할 수 없는 조합은 기존 단축키를 바꾸지 않습니다. 한글과 영문 키보드에서 같은 물리 키로 동작합니다.
+
+처음 실행할 때 기본 조합을 사용할 수 없으면 가능한 대체 조합을 선택합니다. 이미 저장된 조합을 사용할 수 없으면 메뉴 막대 아이콘을 우클릭해 직접 바꿔 주세요. 단축키 등록에는 입력 모니터링 권한이 필요하지 않습니다.
+
+| 키 | 기능 |
+|---|---|
+| `\` 또는 `₩` | 기호와 명령어 후보 보기 |
+| ↑ ↓ | 후보 선택 |
+| Tab 또는 클릭 | 커서에 있는 명령어 완성 |
+| Tab | 분수 등의 다음 인수나 닫는 괄호 뒤로 이동 |
+| ⌘, | 설정 열기 |
+| Return | 결과를 일반 텍스트로 복사하고 닫기 |
+| ⌘Return | 복사한 결과를 직전 앱에 붙여넣기 시도 |
+| Esc | 창 숨기기 |
+| ⌘Q | 앱 종료 |
+
+자동 붙여넣기만 **시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용** 권한이 필요합니다. 권한이 없거나 직전 앱을 찾을 수 없으면 클립보드에 복사한 상태에서 안내를 표시합니다. 직전 앱으로 포커스가 돌아오지 않았을 때는 직접 ⌘V를 누르세요. 비밀번호 입력창 등에서는 일반 붙여넣기를 사용하세요. 창을 다시 열면 직전 입력이 선택되어 바로 덮어쓸 수 있습니다.
+
+## 수식 입력
+
+- 수학체를 켜면 `f(x)`와 `$f(x)$` 모두 `𝑓(𝑥)`입니다. 문장 안의 수식만 바꾸려면 `함수 $f(x)$`처럼 씁니다.
+- `\fr` 입력 → Tab → `a` → Tab → `b` → Tab을 누르면 `\frac{a}{b}`를 완성하고 그 뒤에서 계속 쓸 수 있습니다.
+- `\in` 다음에 영문자가 오면 공백으로 구분하세요. 예를 들어 `x \in A`는 `𝑥 ∈ 𝐴`입니다.
+- 로고 명령은 `\LaTeX` 또는 `\LaTeX{}`입니다. TeXwing은 `\Latex`와 `\latex`도 인식합니다. 입력창 왼쪽에는 조판된 벡터 로고를 사용하고, 미리보기와 클립보드에는 일반 텍스트 `𝐿ᴬ𝑇ᴇ𝑋`를 사용합니다.
+- 유니코드에 없는 서식, 일부 위아래첨자와 복잡한 배열·다단 분수에는 한계가 있습니다. 미리보기에서 결과를 확인하세요. 미지원 입력 일부는 원문 그대로 남습니다. 한 번에 8,192 UTF-16 단위, 중괄호 깊이 48, 간격 명령당 128칸까지 처리합니다.
+
+## Spotlight와 단축어
+
+서명된 앱을 한 번 실행한 뒤 Spotlight에서 **TeXwing 수식 미리보기** 동작을 검색하세요. 동작의 LaTeX 수식 필드에 `f(x) \in`을 입력하면 `𝑓(𝑥) ∈`, `𝑓(𝑥)∫`, `𝑓(𝑥)∞` 같은 후보를 제공합니다. 선택한 결과는 클립보드에 복사됩니다. 후보가 나타나는 시점과 순서는 macOS에 따라 다릅니다.
+
+같은 동작을 단축어에서도 사용할 수 있습니다. **TeXwing 수식 창 열기**, **LaTeX를 유니코드로 변환해 복사**, **수학 기호 찾기**도 지원합니다.
+
+## 개발용 빌드
+
+전체 Xcode를 설치한 Apple Silicon Mac에서 `TeXwing.xcodeproj`를 열고 Debug 대상의 Signing & Capabilities에서 개발 팀을 선택한 뒤 실행합니다. Swift Package Manager가 Sparkle 2.11.0을 가져옵니다.
+
+```sh
+bash build.sh
+bash Tests/VerifyAppcast.sh
+```
+
+첫 명령은 수식 변환, 자동 완성, 단축키, App Intents, 화면과 다크 모드 로고를 검사하고 `dist/Local/TeXwing.app`을 생성합니다. 이 임시 서명 앱은 자동 업데이트가 꺼져 있고 Spotlight나 단축어와 통신하지 못할 수 있습니다. Apple Development 인증서로 빌드하려면 `bash Sign-Spotlight.command`를 실행합니다. 두 번째 명령은 일회용 테스트 키로 앱 ZIP과 업데이트 피드의 서명을 검사합니다.
+
+- JavaScript 소스를 수정했다면 `bash Tools/bundle.sh XcodeResources/Math.js`로 Xcode 리소스를 갱신합니다.
+- 아이콘 원본을 수정했다면 `xcrun swift Tools/MakeIcon.swift XcodeResources/TeXwing.icns`로 다시 생성합니다.
+
+## 배포와 자동 업데이트
+
+배포 앱은 Sparkle 2로 [최신 릴리스의 업데이트 피드](https://github.com/Bldg-7/TeXwing/releases/latest/download/appcast.xml)를 하루에 한 번 확인합니다. 설정에서 자동 업데이트를 끄거나 **지금 확인…**으로 직접 확인할 수 있습니다. 앱은 서명된 피드와 ZIP만 허용합니다.
+
+배포용 Mac의 키체인에 Developer ID Application 인증서와 개인 키, 공증용 notarytool 프로필, `app.texwing.mac` 계정의 Sparkle 서명 키가 필요합니다. 첫 배포 때 만든 Sparkle 키는 이후 배포에도 유지하세요. 배포마다 Info.plist의 CFBundleVersion을 증가시킵니다.
+
+```sh
+export TEAM_ID="YOURTEAMID"
+export GITHUB_REPOSITORY="Bldg-7/TeXwing"
+bash Tools/release.sh --notarize "notary-profile"
+```
+
+스크립트는 공증과 검증을 완료한 후 결과 폴더의 `updates/`에 서명된 ZIP과 `appcast.xml`을 생성합니다. 두 파일을 이름과 내용 그대로 버전에 맞는 GitHub Release에 첨부하고 최신 정식 릴리스로 게시하세요. 기본 태그는 `v` 뒤에 CFBundleShortVersionString을 붙입니다.
+
+## 출처
+
+- [LaTeX Project 문자 로고 안내](https://www.latex-project.org/about/logos/) · [LaTeX.svg 원본](https://commons.wikimedia.org/wiki/File:LaTeX_logo.svg) · pdfLaTeX로 조판한 공개 벡터에 크기 조절용 viewBox를 추가했습니다.
+- [MatTalX](https://github.com/samueleblanc/MatTalX) — © 2022 Samuel Leblanc, MIT. 원본 core.js, completion.js와 라이선스를 Vendor/MatTalX에 포함했습니다. 빌드 중 모듈 선언 제거 및 간격 확장 제한을 적용하고 Sources/Adapter.js를 연결합니다. 런타임은 JavaScriptCore입니다.
+- [Apple Spotlight 동작과 빠른 키](https://support.apple.com/ko-kr/guide/mac-help/mchl4953dfeb/mac) · [App Intents 개발 가이드](https://developer.apple.com/videos/play/wwdc2025/260/)
+- [AppKit의 NSGlassEffectView](https://developer.apple.com/documentation/appkit/nsglasseffectview) · [Spotlight 화면 참고 이미지](https://www.apple.com/newsroom/images/2025/09/new-versions-of-apples-software-platforms-are-available-today/article/Apple-OS-availability-macOS-Tahoe-26-Spotlight_big.jpg.large_2x.jpg)
+- [Sparkle](https://sparkle-project.org/) · [Sparkle 라이선스](XcodeResources/Sparkle-LICENSE.txt)

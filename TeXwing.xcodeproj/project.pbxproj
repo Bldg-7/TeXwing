@@ -1,0 +1,303 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B11200000000000000000014 /* Application.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000000 /* Application.swift */; };
+		B11200000000000000000015 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000001 /* Components.swift */; };
+		B11200000000000000000016 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000002 /* Engine.swift */; };
+		B11200000000000000000017 /* ExpressionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000003 /* ExpressionIntent.swift */; };
+		B11200000000000000000018 /* GlobalShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000004 /* GlobalShortcut.swift */; };
+		B11200000000000000000019 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000005 /* Palette.swift */; };
+		B1120000000000000000001A /* Spotlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000006 /* Spotlight.swift */; };
+		B11200000000000000000020 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1120000000000000000000D /* Updates.swift */; };
+		B1120000000000000000001B /* Math.js in Resources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000007 /* Math.js */; };
+		B1120000000000000000001C /* MatTalX-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000008 /* MatTalX-LICENSE.txt */; };
+		B1120000000000000000001D /* TeXwing.icns in Resources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000009 /* TeXwing.icns */; };
+		B1120000000000000000001E /* LaTeX.svg in Resources */ = {isa = PBXBuildFile; fileRef = B1120000000000000000000C /* LaTeX.svg */; };
+		B11200000000000000000021 /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = B1120000000000000000000E /* Sparkle-LICENSE.txt */; };
+		B1120000000000000000001F /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B11200000000000000000061 /* Sparkle */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B11200000000000000000000 /* Application.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Application.swift; sourceTree = "<group>"; };
+		B11200000000000000000001 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		B11200000000000000000002 /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
+		B11200000000000000000003 /* ExpressionIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpressionIntent.swift; sourceTree = "<group>"; };
+		B11200000000000000000004 /* GlobalShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalShortcut.swift; sourceTree = "<group>"; };
+		B11200000000000000000005 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
+		B11200000000000000000006 /* Spotlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spotlight.swift; sourceTree = "<group>"; };
+		B1120000000000000000000D /* Updates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		B11200000000000000000007 /* Math.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Math.js; sourceTree = "<group>"; };
+		B11200000000000000000008 /* MatTalX-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "MatTalX-LICENSE.txt"; sourceTree = "<group>"; };
+		B11200000000000000000009 /* TeXwing.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = TeXwing.icns; sourceTree = "<group>"; };
+		B1120000000000000000000A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B1120000000000000000000B /* TeXwing.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TeXwing.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1120000000000000000000C /* LaTeX.svg */ = {isa = PBXFileReference; lastKnownFileType = image.svg; path = LaTeX.svg; sourceTree = "<group>"; };
+		B1120000000000000000000E /* Sparkle-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Sparkle-LICENSE.txt"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B11200000000000000000033 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1120000000000000000001F /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B11200000000000000000028 = {
+			isa = PBXGroup;
+			children = (
+				B11200000000000000000029 /* Sources */,
+				B1120000000000000000002A /* XcodeResources */,
+				B1120000000000000000000A /* Info.plist */,
+				B1120000000000000000002B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B11200000000000000000029 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				B11200000000000000000000 /* Application.swift */,
+				B11200000000000000000001 /* Components.swift */,
+				B11200000000000000000002 /* Engine.swift */,
+				B11200000000000000000003 /* ExpressionIntent.swift */,
+				B11200000000000000000004 /* GlobalShortcut.swift */,
+				B11200000000000000000005 /* Palette.swift */,
+				B11200000000000000000006 /* Spotlight.swift */,
+				B1120000000000000000000D /* Updates.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		B1120000000000000000002A /* XcodeResources */ = {
+			isa = PBXGroup;
+			children = (
+				B11200000000000000000007 /* Math.js */,
+				B11200000000000000000008 /* MatTalX-LICENSE.txt */,
+				B11200000000000000000009 /* TeXwing.icns */,
+				B1120000000000000000000C /* LaTeX.svg */,
+				B1120000000000000000000E /* Sparkle-LICENSE.txt */,
+			);
+			path = XcodeResources;
+			sourceTree = "<group>";
+		};
+		B1120000000000000000002B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B1120000000000000000000B /* TeXwing.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B1120000000000000000003C /* TeXwing */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B11200000000000000000047 /* Build configuration list for PBXNativeTarget "TeXwing" */;
+			buildPhases = (
+				B11200000000000000000032 /* Sources */,
+				B11200000000000000000033 /* Frameworks */,
+				B11200000000000000000034 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TeXwing;
+			packageProductDependencies = (
+				B11200000000000000000061 /* Sparkle */,
+			);
+			productName = TeXwing;
+			productReference = B1120000000000000000000B /* TeXwing.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B1120000000000000000003D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					B1120000000000000000003C = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = B11200000000000000000046 /* Build configuration list for PBXProject "TeXwing" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ko,
+				en,
+				Base,
+			);
+			mainGroup = B11200000000000000000028;
+			packageReferences = (
+				B11200000000000000000060 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
+			productRefGroup = B1120000000000000000002B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B1120000000000000000003C /* TeXwing */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B11200000000000000000034 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1120000000000000000001B /* Math.js in Resources */,
+				B1120000000000000000001C /* MatTalX-LICENSE.txt in Resources */,
+				B1120000000000000000001D /* TeXwing.icns in Resources */,
+				B1120000000000000000001E /* LaTeX.svg in Resources */,
+				B11200000000000000000021 /* Sparkle-LICENSE.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B11200000000000000000032 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B11200000000000000000014 /* Application.swift in Sources */,
+				B11200000000000000000015 /* Components.swift in Sources */,
+				B11200000000000000000016 /* Engine.swift in Sources */,
+				B11200000000000000000017 /* ExpressionIntent.swift in Sources */,
+				B11200000000000000000018 /* GlobalShortcut.swift in Sources */,
+				B11200000000000000000019 /* Palette.swift in Sources */,
+				B1120000000000000000001A /* Spotlight.swift in Sources */,
+				B11200000000000000000020 /* Updates.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		B11200000000000000000050 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		B11200000000000000000051 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B11200000000000000000052 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.texwing.mac;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		B11200000000000000000053 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.texwing.mac;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B11200000000000000000046 /* Build configuration list for PBXProject "TeXwing" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B11200000000000000000050 /* Debug */,
+				B11200000000000000000051 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B11200000000000000000047 /* Build configuration list for PBXNativeTarget "TeXwing" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B11200000000000000000052 /* Debug */,
+				B11200000000000000000053 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B11200000000000000000060 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = exactVersion;
+				version = 2.11.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B11200000000000000000061 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B11200000000000000000060 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B1120000000000000000003D /* Project object */;
+}

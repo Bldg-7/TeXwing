@@ -2,10 +2,20 @@ import AppKit
 import AppIntents
 
 @MainActor enum TeXwingBridge {
-    static var openRequested = false
-    static weak var delegate: TeXwingApplication?
+    private static var pendingOpen = false
+    private static var presentPanel: (() -> Void)?
+
+    // An explicit Open intent can arrive before the menu bar agent is ready.
     static func showPanel() {
-        if let delegate { delegate.openWindow() } else { openRequested = true }
+        guard let presentPanel else { pendingOpen = true; return }
+        presentPanel()
+    }
+    static func installPanelHandler(_ handler: @escaping () -> Void) {
+        presentPanel = handler
+        if pendingOpen {
+            pendingOpen = false
+            handler()
+        }
     }
     static func convert(_ input:String) -> String {
         MathEngine.shared.convert(input,italic:MathEngine.usesMathLetters).text
@@ -41,7 +51,6 @@ import AppIntents
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        TeXwingBridge.delegate = self
         let bar = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
         bar.button?.target = self
         bar.button?.action = #selector(statusClicked(_:))
@@ -54,21 +63,22 @@ import AppIntents
         AppUpdates.shared.start()
         updateStatus()
         TeXwingShortcuts.updateAppShortcutParameters()
-        // App Intents may cold-launch this agent solely to request search rows.
-        // Never steal focus from Spotlight on launch.
-        if TeXwingBridge.openRequested || CommandLine.arguments.contains("--show") { openWindow() }
+        if CommandLine.arguments.contains("--show") { TeXwingBridge.showPanel() }
+        TeXwingBridge.installPanelHandler { [weak self] in self?.openWindow() }
     }
-    func applicationOpenUntitledFile(_ sender:NSApplication) -> Bool {
-        return true
+
+    // Launching or reactivating the agent can be part of a Spotlight query.
+    // Only a shortcut, a menu click or the explicit Open intent requests a panel.
+    func applicationShouldOpenUntitledFile(_ sender:NSApplication) -> Bool {
+        false
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool) -> Bool {
-        openWindow()
-        return true
+        false
     }
     func applicationWillTerminate(_ notification:Notification) {
         shortcut?.unregister()
     }
-    @objc func openWindow() { palette.show() }
+    private func openWindow() { palette.show() }
     private func togglePalette() {
         if palette.panel.isKeyWindow { palette.hide() } else { openWindow() }
     }

@@ -1,4 +1,5 @@
 import AppIntents
+import AppKit
 import Foundation
 
 @main struct SpotlightTests {
@@ -52,7 +53,27 @@ import Foundation
         intent.expression = chosen
         _ = try await intent.perform()
         precondition(testClipboard == "𝑓(𝑥) ∈")
-        precondition(!TeXwingBridge.openRequested)
+        // Catch a queued window request even if the query ran before launch finished.
+        var opens = 0
+        TeXwingBridge.installPanelHandler { opens += 1 }
+        precondition(opens == 0)
+        let app = NSApplication.shared
+        let delegate = TeXwingApplication()
+        precondition(!delegate.applicationShouldOpenUntitledFile(app))
+        precondition(LiveTeXwingIntent.supportedModes == .background)
+        for visible in [false, true, false] {
+            precondition(!delegate.applicationShouldHandleReopen(app, hasVisibleWindows:visible))
+            let rows = try await live.entities(matching:"f(x) \\in")
+            precondition(rows.first?.id == chosen.id)
+            _ = try await intent.perform()
+            precondition(testClipboard == chosen.result)
+            precondition(opens == 0 && !app.windows.contains { $0 is PalettePanel })
+        }
+        _ = try await OpenTeXwingIntent().perform()
+        precondition(opens == 1)
+        _ = try await intent.perform()
+        precondition(opens == 1)
+        print("Cold preview, warm preview, reopen with and without windows, and explicit Open passed.")
         print("Live App Intent: \(count) complete/partial inputs, stable IDs, disambiguation and selection -> test clipboard passed.")
         for hit in hits.prefix(3) { print("\(hit.id) -> \(hit.result)") }
 

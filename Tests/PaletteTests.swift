@@ -28,6 +28,13 @@ struct PaletteTests {
         let resources = URL(fileURLWithPath:CommandLine.arguments[1]).deletingLastPathComponent()
         let palette = Palette(logoURL:resources.appendingPathComponent("LaTeX.svg"))
         let window = palette.panel
+        precondition(!window.isRestorable)
+        // An explicit Open intent arriving before launch finishes is consumed once.
+        TeXwingBridge.showPanel()
+        var opens = 0
+        TeXwingBridge.installPanelHandler { opens += 1 }
+        TeXwingBridge.installPanelHandler { opens += 1 }
+        precondition(opens == 1)
         let menu = TeXwingApplication().makeMenu()
         precondition(menu.items.filter { !$0.isSeparatorItem }.map(\.title) == ["설정…","종료"])
         precondition(!window.isOpaque && window.backgroundColor.alphaComponent == 0)

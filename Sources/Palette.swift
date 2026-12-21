@@ -45,6 +45,7 @@ import AppKit
         panel.level = .floating
         panel.hasShadow = true
         panel.hidesOnDeactivate = false
+        panel.isRestorable = false
         panel.isReleasedWhenClosed = false
         panel.isMovableByWindowBackground = true
         panel.collectionBehavior = [.moveToActiveSpace,.fullScreenAuxiliary,.transient,.ignoresCycle]

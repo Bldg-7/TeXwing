@@ -20,6 +20,8 @@ Apple Silicon Mac과 macOS 26 이상이 필요합니다. [GitHub Releases](https
 
 ### 설정
 
+TeXwing은 macOS의 언어 설정에 따라 한국어, 영어, 일본어, 중국어 간체·번체로 표시됩니다. 앱 언어만 바꾸려면 **시스템 설정 → 일반 → 언어 및 지역 → 응용 프로그램**에서 TeXwing을 추가하고 언어를 선택한 뒤 앱을 다시 여세요. 언어를 바꿔도 LaTeX 명령어와 변환 결과는 같습니다.
+
 **영문자를 수학체로 변환**은 기본으로 켜져 있습니다. 켜면 입력한 영문 변수 `f(x)`가 `𝑓(𝑥)`로 바뀌고 끄면 `f(x)`로 유지됩니다. 수식 창과 단축어에 공통으로 적용되며 선택은 앱을 닫아도 유지됩니다.
 
 **설정…**에서 현재 단축키를 클릭한 뒤 원하는 조합을 누릅니다. ⌘, ⌥, ⌃ 중 하나 이상과 다른 키를 조합하거나 F1–F20을 쓸 수 있습니다. Esc는 입력을 취소하고 **단축키 초기화**는 ⌥Space를 다시 지정합니다. 등록할 수 없는 조합은 기존 단축키를 바꾸지 않습니다. 한글과 영문 키보드에서 같은 물리 키로 동작합니다.
@@ -67,7 +69,7 @@ bash build.sh
 bash Tests/VerifyAppcast.sh
 ```
 
-첫 명령은 수식 변환, 자동 완성, 단축키, App Intents, 화면과 다크 모드 로고를 검사하고 `dist/Local/TeXwing.app`을 생성합니다. 이 임시 서명 앱은 자동 업데이트가 꺼져 있고 Spotlight나 단축어와 통신하지 못할 수 있습니다. Apple Development 인증서로 빌드하려면 `bash Sign-Spotlight.command`를 실행합니다. 두 번째 명령은 일회용 테스트 키로 앱 ZIP과 업데이트 피드의 서명을 검사합니다.
+첫 명령은 수식 변환, 자동 완성, 단축키, App Intents, 5개 언어의 번역과 언어별 변환 결과, 화면과 다크 모드 로고를 검사하고 `dist/Local/TeXwing.app`을 생성합니다. 이 임시 서명 앱은 자동 업데이트가 꺼져 있고 Spotlight나 단축어와 통신하지 못할 수 있습니다. Apple Development 인증서로 빌드하려면 `bash Sign-Spotlight.command`를 실행합니다. 두 번째 명령은 일회용 테스트 키로 앱 ZIP과 업데이트 피드의 서명을 검사합니다.
 
 - 아이콘 원본을 수정했다면 `xcrun swift Tools/MakeIcon.swift XcodeResources/TeXwing.icns`로 다시 생성합니다.
 

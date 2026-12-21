@@ -98,17 +98,17 @@ import AppIntents
     func makeMenu() -> NSMenu {
         let menu = NSMenu()
         if let version = AppUpdates.shared.pendingVersion {
-            let item = NSMenuItem(title:"업데이트 보기 (\(version))…", action:#selector(AppUpdates.check(_:)), keyEquivalent:"")
+            let item = NSMenuItem(title:L10n.format("업데이트 보기 (%@)…", version), action:#selector(AppUpdates.check(_:)), keyEquivalent:"")
             item.target = AppUpdates.shared
             item.image = NSImage(systemSymbolName:"arrow.down.circle", accessibilityDescription:nil)
             menu.addItem(item)
         }
-        let preferences = NSMenuItem(title:"설정…", action:#selector(showSettings), keyEquivalent:",")
+        let preferences = NSMenuItem(title:L10n.text("설정…"), action:#selector(showSettings), keyEquivalent:",")
         preferences.target = self
         preferences.image = NSImage(systemSymbolName:"gearshape", accessibilityDescription:nil)
         menu.addItem(preferences)
         menu.addItem(.separator())
-        let quit = NSMenuItem(title:"종료", action:#selector(quit), keyEquivalent:"q")
+        let quit = NSMenuItem(title:L10n.text("종료"), action:#selector(quit), keyEquivalent:"q")
         quit.target = self
         quit.image = NSImage(systemSymbolName:"power", accessibilityDescription:nil)
         menu.addItem(quit)
@@ -120,11 +120,11 @@ import AppIntents
         status?.button?.image = NSImage(systemSymbolName:pending == nil ? "function" : "arrow.down.circle.fill",
                                         accessibilityDescription:"TeXwing")
         if let pending {
-            status?.button?.toolTip = "TeXwing \(pending) 업데이트 사용 가능 · 우클릭으로 보기"
+            status?.button?.toolTip = L10n.format("TeXwing %@ 업데이트 사용 가능 · 우클릭으로 보기", pending)
             return
         }
         let keys = shortcut.label
-        status?.button?.toolTip = keys.isEmpty ? "수식 창 열기 · 우클릭으로 설정" : "수식 창 열기  " + keys + " · 우클릭으로 설정"
+        status?.button?.toolTip = keys.isEmpty ? L10n.text("수식 창 열기 · 우클릭으로 설정") : L10n.format("수식 창 열기  %@ · 우클릭으로 설정", keys)
     }
 
     @objc private func showSettings() {

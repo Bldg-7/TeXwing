@@ -215,14 +215,14 @@ final class GlobalShortcut {
 }
 
 /// Only this key window receives recording events. No event taps or input monitoring.
-@MainActor private final class SettingsWindow: NSWindow {
+@MainActor final class SettingsWindow: NSWindow {
     private weak var owner: GlobalShortcut?
     private let mathLetters = NSSwitch()
     private let automaticUpdates = NSSwitch()
     private let updateDetail = NSTextField(labelWithString:"")
-    private let checkNow = NSButton(title:"지금 확인…", target:nil, action:nil)
+    private let checkNow = NSButton(title:L10n.text("지금 확인…"), target:nil, action:nil)
     private let recorder = NSButton(title:"", target:nil, action:nil)
-    private let reset = NSButton(title:"단축키 초기화", target:nil, action:nil)
+    private let reset = NSButton(title:L10n.text("단축키 초기화"), target:nil, action:nil)
     private let message = NSTextField(labelWithString:"")
     private(set) var isRecording = false
 
@@ -230,14 +230,14 @@ final class GlobalShortcut {
         self.owner = owner
         super.init(contentRect:.init(x:0,y:0,width:436,height:286),
                    styleMask:[.titled,.closable], backing:.buffered, defer:false)
-        title = "설정"
+        title = L10n.text("설정")
         isReleasedWhenClosed = false
         collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         let view = contentView!
         let italic = NSImageView(image:NSImage(systemSymbolName:"italic",accessibilityDescription:nil)!)
         italic.symbolConfiguration = .init(pointSize:17, weight:.regular)
         italic.contentTintColor = .secondaryLabelColor
-        let style = NSTextField(labelWithString:"영문자를 수학체로 변환")
+        let style = NSTextField(labelWithString:L10n.text("영문자를 수학체로 변환"))
         style.font = .systemFont(ofSize:13,weight:.medium)
         let example = NSTextField(labelWithString:"f(x) → 𝑓(𝑥)")
         example.font = .systemFont(ofSize:13)
@@ -250,7 +250,7 @@ final class GlobalShortcut {
         let updateIcon = NSImageView(image:NSImage(systemSymbolName:"arrow.down.circle",accessibilityDescription:nil)!)
         updateIcon.symbolConfiguration = .init(pointSize:17, weight:.regular)
         updateIcon.contentTintColor = .secondaryLabelColor
-        let updateTitle = NSTextField(labelWithString:"자동 업데이트")
+        let updateTitle = NSTextField(labelWithString:L10n.text("자동 업데이트"))
         updateTitle.font = .systemFont(ofSize:13,weight:.medium)
         updateDetail.font = .systemFont(ofSize:NSFont.smallSystemFontSize)
         updateDetail.textColor = .secondaryLabelColor
@@ -260,27 +260,27 @@ final class GlobalShortcut {
         automaticUpdates.setAccessibilityLabel(updateTitle.stringValue)
         checkNow.target = self
         checkNow.action = #selector(checkUpdates)
-        checkNow.setAccessibilityLabel("지금 업데이트 확인")
+        checkNow.setAccessibilityLabel(L10n.text("지금 업데이트 확인"))
         let shortcutDivider = NSBox()
         shortcutDivider.boxType = .separator
         let keyboard = NSImageView(image:NSImage(systemSymbolName:"keyboard",accessibilityDescription:nil)!)
         keyboard.symbolConfiguration = .init(pointSize:17, weight:.regular)
         keyboard.contentTintColor = .secondaryLabelColor
-        let title = NSTextField(labelWithString:"수식 창 단축키")
+        let title = NSTextField(labelWithString:L10n.text("수식 창 단축키"))
         title.font = .systemFont(ofSize:13,weight:.medium)
         recorder.target = self
         recorder.action = #selector(record)
         recorder.bezelStyle = .glass
         recorder.controlSize = .large
-        recorder.setAccessibilityLabel("수식 창 단축키 변경")
-        recorder.toolTip = "단축키 변경"
+        recorder.setAccessibilityLabel(L10n.text("수식 창 단축키 변경"))
+        recorder.toolTip = L10n.text("단축키 변경")
         message.font = .systemFont(ofSize:NSFont.smallSystemFontSize)
         message.lineBreakMode = .byWordWrapping
         message.maximumNumberOfLines = 2
         reset.target = self
         reset.action = #selector(restoreDefault)
-        reset.toolTip = "⌥Space로 복원"
-        let done = NSButton(title:"완료", target:self, action:#selector(finish))
+        reset.toolTip = L10n.text("⌥Space로 복원")
+        let done = NSButton(title:L10n.text("완료"), target:self, action:#selector(finish))
         done.keyEquivalent = "\r"
         for item in [italic, style, example, mathLetters, divider, updateIcon, updateTitle, updateDetail,
                      automaticUpdates, checkNow, shortcutDivider, keyboard, title, recorder, message, reset, done] as [NSView] {
@@ -306,6 +306,7 @@ final class GlobalShortcut {
             updateIcon.widthAnchor.constraint(equalTo:keyboard.widthAnchor),
             updateIcon.centerYAnchor.constraint(equalTo:updateTitle.centerYAnchor),
             updateTitle.leadingAnchor.constraint(equalTo:title.leadingAnchor),
+            updateTitle.trailingAnchor.constraint(lessThanOrEqualTo:checkNow.leadingAnchor,constant:-6),
             updateTitle.topAnchor.constraint(equalTo:divider.bottomAnchor,constant:16),
             updateDetail.leadingAnchor.constraint(equalTo:title.leadingAnchor),
             updateDetail.topAnchor.constraint(equalTo:updateTitle.bottomAnchor,constant:4),
@@ -346,10 +347,10 @@ final class GlobalShortcut {
         automaticUpdates.isEnabled = updates.configured
         automaticUpdates.state = updates.automatic ? .on : .off
         checkNow.isEnabled = updates.canCheck
-        checkNow.title = updates.pendingVersion == nil ? "지금 확인…" : "업데이트 보기…"
-        if !updates.configured { updateDetail.stringValue = "배포용 빌드에서 사용할 수 있습니다." }
-        else if let version = updates.pendingVersion { updateDetail.stringValue = "새 버전 \(version) 사용 가능" }
-        else { updateDetail.stringValue = updates.automatic ? "매일 확인하고 종료 시 설치합니다." : "직접 확인할 때만 업데이트합니다." }
+        checkNow.title = updates.pendingVersion == nil ? L10n.text("지금 확인…") : L10n.text("업데이트 보기…")
+        if !updates.configured { updateDetail.stringValue = L10n.text("배포용 빌드에서 사용할 수 있습니다.") }
+        else if let version = updates.pendingVersion { updateDetail.stringValue = L10n.format("새 버전 %@ 사용 가능", version) }
+        else { updateDetail.stringValue = updates.automatic ? L10n.text("매일 확인하고 종료 시 설치합니다.") : L10n.text("직접 확인할 때만 업데이트합니다.") }
     }
     @objc private func changeAutomaticUpdates() {
         if isRecording { cancelRecording() }
@@ -360,10 +361,14 @@ final class GlobalShortcut {
         AppUpdates.shared.check(checkNow)
     }
 
-    func present() {
+    func prepareForDisplay() {
         cancelRecording()
         refreshUpdates()
         mathLetters.state = MathEngine.usesMathLetters ? .on : .off
+    }
+
+    func present() {
+        prepareForDisplay()
         makeKeyAndOrderFront(nil)
     }
 
@@ -374,15 +379,15 @@ final class GlobalShortcut {
 
     func cancelRecording() {
         isRecording = false
-        recorder.title = owner?.current?.label ?? "단축키 지정"
+        recorder.title = owner?.current?.label ?? L10n.text("단축키 지정")
         recorder.bezelColor = nil
         recorder.setAccessibilityValue(recorder.title)
         reset.isEnabled = owner?.current != .standard
         if owner?.current == nil {
-            warn("단축키를 등록할 수 없습니다. 다른 조합을 지정하세요.")
+            warn(L10n.text("단축키를 등록할 수 없습니다. 다른 조합을 지정하세요."))
         } else {
             message.textColor = .secondaryLabelColor
-            message.stringValue = "단축키를 클릭한 다음 원하는 키 조합을 누르세요."
+            message.stringValue = L10n.text("단축키를 클릭한 다음 원하는 키 조합을 누르세요.")
         }
     }
 
@@ -390,10 +395,10 @@ final class GlobalShortcut {
         if isRecording { cancelRecording(); return }
         isRecording = true
         recorder.bezelColor = .controlAccentColor
-        recorder.title = "키 조합 입력…"
+        recorder.title = L10n.text("키 조합 입력…")
         recorder.setAccessibilityValue(recorder.title)
         message.textColor = .secondaryLabelColor
-        message.stringValue = "⌘, ⌥, ⌃ 중 하나 이상과 다른 키를 누르세요. Esc로 취소합니다."
+        message.stringValue = L10n.text("⌘, ⌥, ⌃ 중 하나 이상과 다른 키를 누르세요. Esc로 취소합니다.")
     }
 
     private func warn(_ message: String) {
@@ -403,7 +408,7 @@ final class GlobalShortcut {
 
     private func apply(_ binding:ShortcutKey) {
         if owner?.change(to:binding) == true { cancelRecording() }
-        else { warn("\(binding.label) 조합을 사용할 수 없습니다. 다른 단축키를 지정하세요.") }
+        else { warn(L10n.format("%@ 조합을 사용할 수 없습니다. 다른 단축키를 지정하세요.", binding.label)) }
     }
     @objc private func restoreDefault() {
         cancelRecording()
@@ -421,14 +426,14 @@ final class GlobalShortcut {
         guard isRecording else { return false }
         if event.type == .flagsChanged {
             let modifiers = ShortcutKey.symbols(event.modifierFlags)
-            recorder.title = modifiers.isEmpty ? "키 조합 입력…" : modifiers + "…"
+            recorder.title = modifiers.isEmpty ? L10n.text("키 조합 입력…") : modifiers + "…"
             return true
         }
         guard event.type == .keyDown else { return false }
         if event.isARepeat { return true }
         if event.keyCode == kVK_Escape { cancelRecording(); return true }
         guard let key = ShortcutKey(code:event.keyCode,flags:event.modifierFlags) else {
-            warn("⌘, ⌥, ⌃ 중 하나 이상을 함께 누르거나 기능 키를 사용하세요.")
+            warn(L10n.text("⌘, ⌥, ⌃ 중 하나 이상을 함께 누르거나 기능 키를 사용하세요."))
             return true
         }
         apply(key)

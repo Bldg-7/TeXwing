@@ -76,7 +76,7 @@ final class AcceptKey: NSView {
         icon.symbolConfiguration = .init(pointSize:11, weight:.medium)
         icon.contentTintColor = .secondaryLabelColor
         addSubview(icon)
-        toolTip = "Tab으로 완성"
+        toolTip = L10n.text("Tab으로 완성")
     }
     required init?(coder:NSCoder) { fatalError() }
     override func layout() {

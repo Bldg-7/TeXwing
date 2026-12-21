@@ -21,6 +21,6 @@ bash Tools/bundle.sh "$scratch/Math.js"
 xcrun swiftc -swift-version 5 -O \
     -module-cache-path "$PWD/.build/cache" \
     -import-objc-header Native/include/TeXwingCore.h \
-    Sources/Engine.swift Tests/NativeParity/{Oracle,Parity}.swift \
+    Sources/Localization.swift Sources/Engine.swift Tests/NativeParity/{Oracle,Parity}.swift \
     "$library" -o "$scratch/parity"
 "$scratch/parity" "$scratch/Math.js" "$@"

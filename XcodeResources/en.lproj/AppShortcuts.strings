@@ -1,0 +1,4 @@
+"${applicationName} 수식 미리보기" = "Preview a formula in ${applicationName}";
+"${applicationName} 수식 창 열기" = "Open the formula window in ${applicationName}";
+"${applicationName}으로 수식 변환해 복사" = "Convert and copy a formula with ${applicationName}";
+"${applicationName}에서 수학 기호 찾기" = "Find a math symbol in ${applicationName}";

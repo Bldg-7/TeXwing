@@ -17,8 +17,8 @@ import AppKit
     private let count = label("",.systemFont(ofSize:13),color:Ink.muted)
     private let arrow = NSImageView()
     private let wordmark = NSImageView()
-    private lazy var copy = PaletteButton(icon:"doc.on.doc",size:16,help:"유니코드 복사 (Return)",target:self,action:#selector(copyPressed))
-    private lazy var settings = PaletteButton(icon:"ellipsis.circle",size:19,help:"메뉴",target:self,action:#selector(showMenu))
+    private lazy var copy = PaletteButton(icon:"doc.on.doc",size:16,help:L10n.text("유니코드 복사 (Return)"),target:self,action:#selector(copyPressed))
+    private lazy var settings = PaletteButton(icon:"ellipsis.circle",size:19,help:L10n.text("메뉴"),target:self,action:#selector(showMenu))
     private var matches = [SymbolHint]()
     private var span: CommandSpan?
     private var lastValue = ""
@@ -80,17 +80,17 @@ import AppKit
         input.drawsBackground = false
         input.focusRingType = .none
         input.font = .systemFont(ofSize:Metrics.inputFont,weight:.regular)
-        input.placeholderString = wordmark.image == nil ? "LaTeX 수식 입력" : "수식 입력"
+        input.placeholderString = wordmark.image == nil ? L10n.text("LaTeX 수식 입력") : L10n.text("수식 입력")
         input.cell?.usesSingleLineMode = true
         input.cell?.isScrollable = true
-        input.setAccessibilityLabel("LaTeX 수식")
+        input.setAccessibilityLabel(L10n.text("LaTeX 수식"))
         input.delegate = self
-        arrow.image = NSImage(systemSymbolName:"arrow.turn.down.right",accessibilityDescription:"변환 결과")
+        arrow.image = NSImage(systemSymbolName:"arrow.turn.down.right",accessibilityDescription:L10n.text("변환 결과"))
         arrow.contentTintColor = Ink.muted
         arrow.symbolConfiguration = .init(pointSize:16, weight:.medium)
         output.isSelectable = true
         output.lineBreakMode = .byTruncatingMiddle
-        output.setAccessibilityLabel("유니코드 미리보기")
+        output.setAccessibilityLabel(L10n.text("유니코드 미리보기"))
         count.alignment = .right
         for v:NSView in [wordmark,input,settings,resultBox,line,section,count,scroll,state] { root.addSubview(v) }
         for v:NSView in [arrow,output,copy] { resultBox.addSubview(v) }
@@ -238,8 +238,8 @@ import AppKit
         output.stringValue = lastValue.isEmpty ? "…" : lastValue.replacingOccurrences(of:"\n",with:"  ↵  ")
         output.toolTip = lastValue
         copy.isEnabled = !lastValue.isEmpty
-        section.stringValue = hasText ? "명령어 제안" : "수학 기호"
-        count.stringValue = hasText ? "\(matches.count)개" : "\\ 입력으로 검색"
+        section.stringValue = hasText ? L10n.text("명령어 제안") : L10n.text("수학 기호")
+        count.stringValue = hasText ? L10n.resultCount(matches.count) : L10n.text("\\ 입력으로 검색")
         state.stringValue = ""
         state.toolTip = nil
         if let problem = engine.engineIssue { report(problem) }
@@ -339,14 +339,14 @@ import AppKit
     }
     @objc private func copyPressed() { submit(paste:false) }
     private func submit(paste: Bool) {
-        guard !lastValue.isEmpty else { report("복사할 수식이 없습니다"); return }
+        guard !lastValue.isEmpty else { report(L10n.text("복사할 수식이 없습니다")); return }
         let pb = NSPasteboard.general
         pb.clearContents()
-        guard pb.setString(lastValue,forType:.string) else { report("복사할 수 없습니다"); return }
+        guard pb.setString(lastValue,forType:.string) else { report(L10n.text("복사할 수 없습니다")); return }
         guard paste else { hide(); return }
-        guard let target = previous, !target.isTerminated else { report("복사됨 · 원하는 곳에서 ⌘V"); layout(hasText:true); return }
+        guard let target = previous, !target.isTerminated else { report(L10n.text("복사됨 · 원하는 곳에서 ⌘V")); layout(hasText:true); return }
         guard AXIsProcessTrusted() else {
-            report("복사됨 · 자동 붙여넣기는 손쉬운 사용 허용 필요")
+            report(L10n.text("복사됨 · 자동 붙여넣기는 손쉬운 사용 허용 필요"))
             layout(hasText:!input.stringValue.isEmpty)
             return
         }

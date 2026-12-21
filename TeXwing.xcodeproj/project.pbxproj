@@ -22,6 +22,10 @@
 		B11200000000000000000021 /* Sparkle-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = B1120000000000000000000E /* Sparkle-LICENSE.txt */; };
 		B11200000000000000000022 /* Rust-LICENSES.txt in Resources */ = {isa = PBXBuildFile; fileRef = B1120000000000000000000F /* Rust-LICENSES.txt */; };
 		B1120000000000000000001F /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B11200000000000000000061 /* Sparkle */; };
+		CF1000000000000000000001 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF1000000000000000000000 /* Localization.swift */; };
+		CF100000000000000000000B /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CF100000000000000000000A /* Localizable.strings */; };
+		CF1000000000000000000015 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = CF1000000000000000000014 /* AppShortcuts.strings */; };
+		CF100000000000000000001F /* Symbols.strings in Resources */ = {isa = PBXBuildFile; fileRef = CF100000000000000000001E /* Symbols.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +45,22 @@
 		B1120000000000000000000C /* LaTeX.svg */ = {isa = PBXFileReference; lastKnownFileType = image.svg; path = LaTeX.svg; sourceTree = "<group>"; };
 		B1120000000000000000000E /* Sparkle-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Sparkle-LICENSE.txt"; sourceTree = "<group>"; };
 		B1120000000000000000000F /* Rust-LICENSES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Rust-LICENSES.txt"; sourceTree = "<group>"; };
+		CF1000000000000000000000 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
+		CF100000000000000000000C /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		CF100000000000000000000D /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		CF100000000000000000000E /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		CF100000000000000000000F /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000010 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000016 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000017 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000018 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000019 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		CF100000000000000000001A /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/AppShortcuts.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000020 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ko"; path = "ko.lproj/Symbols.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000021 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "en"; path = "en.lproj/Symbols.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000022 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "ja"; path = "ja.lproj/Symbols.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000023 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Symbols.strings"; sourceTree = "<group>"; };
+		CF1000000000000000000024 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Symbols.strings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,6 +94,7 @@
 				B11200000000000000000002 /* Engine.swift */,
 				B11200000000000000000003 /* ExpressionIntent.swift */,
 				B11200000000000000000004 /* GlobalShortcut.swift */,
+				CF1000000000000000000000 /* Localization.swift */,
 				B11200000000000000000005 /* Palette.swift */,
 				B11200000000000000000006 /* Spotlight.swift */,
 				B1120000000000000000000D /* Updates.swift */,
@@ -84,6 +105,9 @@
 		B1120000000000000000002A /* XcodeResources */ = {
 			isa = PBXGroup;
 			children = (
+				CF100000000000000000000A /* Localizable.strings */,
+				CF1000000000000000000014 /* AppShortcuts.strings */,
+				CF100000000000000000001E /* Symbols.strings */,
 				B11200000000000000000008 /* MatTalX-LICENSE.txt */,
 				B11200000000000000000009 /* TeXwing.icns */,
 				B1120000000000000000000C /* LaTeX.svg */,
@@ -143,11 +167,14 @@
 			};
 			buildConfigurationList = B11200000000000000000046 /* Build configuration list for PBXProject "TeXwing" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = ko;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				ko,
 				en,
+				ja,
+				"zh-Hans",
+				"zh-Hant",
 				Base,
 			);
 			mainGroup = B11200000000000000000028;
@@ -168,6 +195,9 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CF100000000000000000000B /* Localizable.strings in Resources */,
+				CF1000000000000000000015 /* AppShortcuts.strings in Resources */,
+				CF100000000000000000001F /* Symbols.strings in Resources */,
 				B1120000000000000000001C /* MatTalX-LICENSE.txt in Resources */,
 				B1120000000000000000001D /* TeXwing.icns in Resources */,
 				B1120000000000000000001E /* LaTeX.svg in Resources */,
@@ -210,6 +240,7 @@
 				B11200000000000000000016 /* Engine.swift in Sources */,
 				B11200000000000000000017 /* ExpressionIntent.swift in Sources */,
 				B11200000000000000000018 /* GlobalShortcut.swift in Sources */,
+				CF1000000000000000000001 /* Localization.swift in Sources */,
 				B11200000000000000000019 /* Palette.swift in Sources */,
 				B1120000000000000000001A /* Spotlight.swift in Sources */,
 				B11200000000000000000020 /* Updates.swift in Sources */,
@@ -217,6 +248,45 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXVariantGroup section */
+		CF100000000000000000000A /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CF100000000000000000000C /* ko */,
+				CF100000000000000000000D /* en */,
+				CF100000000000000000000E /* ja */,
+				CF100000000000000000000F /* zh-Hans */,
+				CF1000000000000000000010 /* zh-Hant */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+		CF1000000000000000000014 /* AppShortcuts.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CF1000000000000000000016 /* ko */,
+				CF1000000000000000000017 /* en */,
+				CF1000000000000000000018 /* ja */,
+				CF1000000000000000000019 /* zh-Hans */,
+				CF100000000000000000001A /* zh-Hant */,
+			);
+			name = AppShortcuts.strings;
+			sourceTree = "<group>";
+		};
+		CF100000000000000000001E /* Symbols.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				CF1000000000000000000020 /* ko */,
+				CF1000000000000000000021 /* en */,
+				CF1000000000000000000022 /* ja */,
+				CF1000000000000000000023 /* zh-Hans */,
+				CF1000000000000000000024 /* zh-Hant */,
+			);
+			name = Symbols.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		B11200000000000000000050 /* Debug */ = {

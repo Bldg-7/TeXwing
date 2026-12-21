@@ -2,7 +2,7 @@ import AppIntents
 import AppKit
 
 private struct ClipboardError: LocalizedError {
-    var errorDescription: String? { "클립보드에 복사할 수 없습니다." }
+    var errorDescription: String? { L10n.text("클립보드에 복사할 수 없습니다.") }
 }
 
 #if TEST_INTENTS

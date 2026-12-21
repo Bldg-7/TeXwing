@@ -68,7 +68,7 @@ struct Conversion {
     private let handle: OpaquePointer?
     private let italic: Bool
     let commands: [SymbolHint]
-    var engineIssue: String? { handle == nil ? "변환 사전을 열 수 없습니다" : nil }
+    var engineIssue: String? { handle == nil ? L10n.text("변환 사전을 열 수 없습니다") : nil }
 
     init(italic: Bool = true) {
         self.italic = italic
@@ -79,8 +79,10 @@ struct Conversion {
         }
         commands = (0..<tw_count(handle)).map { index in
             let hint = tw_hint(handle, index)
-            return SymbolHint(name: Self.copy(hint.name), insert: Self.copy(hint.insert),
-                              glyph: Self.copy(hint.glyph), detail: Self.copy(hint.detail), rank: hint.rank)
+            let name = Self.copy(hint.name)
+            let detail = L10n.detail(Self.copy(hint.detail), command: name)
+            return SymbolHint(name: name, insert: Self.copy(hint.insert), glyph: Self.copy(hint.glyph),
+                              detail: detail, rank: hint.rank)
         }
     }
 
@@ -114,7 +116,7 @@ struct Conversion {
         return input.withUTF8 { bytes in
             let result = tw_convert(handle, bytes.baseAddress, bytes.count)
             defer { tw_release(result) }
-            return Conversion(Self.copy(result.text), result.warning.len == 0 ? nil : Self.copy(result.warning))
+            return Conversion(Self.copy(result.text), result.warning.len == 0 ? nil : L10n.text(Self.copy(result.warning)))
         }
     }
 }

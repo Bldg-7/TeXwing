@@ -26,14 +26,15 @@ mkdir -p "$APP/Contents/Frameworks"
 framework="$APP/Contents/Frameworks/Sparkle.framework"
 ditto --norsrc "$FW/Sparkle.framework" "$framework"
 cp XcodeResources/LaTeX.svg "$RES/LaTeX.svg"
+cp -R XcodeResources/*.lproj "$RES/"
 cp Vendor/MatTalX/LICENSE "$RES/MatTalX-LICENSE.txt"
 bash Tools/build-native.sh "$BUILD/native" arm64
 flags+=(-import-objc-header "$ROOT/Native/include/TeXwingCore.h" "$BUILD/native/libtexwing_core.a" -Xlinker -dead_strip)
-xcrun swiftc "${flags[@]}" Sources/Engine.swift Tests/EngineTests.swift -o "$BUILD/Tests"
+xcrun swiftc "${flags[@]}" Sources/Localization.swift Sources/Engine.swift Tests/EngineTests.swift -o "$BUILD/Tests"
 "$BUILD/Tests"
 # Link JavaScriptCore only in the independent compatibility test.
 bash Tests/NativeParity/run.sh "$BUILD/native/libtexwing_core.a"
-xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Engine.swift Sources/Updates.swift Sources/GlobalShortcut.swift Tests/ShortcutTests.swift -o "$BUILD/ShortcutTests"
+xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Localization.swift Sources/Engine.swift Sources/Updates.swift Sources/GlobalShortcut.swift Tests/ShortcutTests.swift -o "$BUILD/ShortcutTests"
 "$BUILD/ShortcutTests"
 xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Updates.swift Tests/UpdateTests.swift -o "$BUILD/UpdateTests"
 "$BUILD/UpdateTests" Info.plist
@@ -63,6 +64,22 @@ xcrun swiftc "${flags[@]}" -Xlinker -rpath -Xlinker @executable_path/../Framewor
     -emit-const-values-path "$BUILD/TeXwing.swiftconstvalues" \
     "${sources[@]}" -o "$APP/Contents/MacOS/TeXwing"
 bash extract-intents.sh "$APP" "$BUILD/TeXwing.swiftconstvalues" "${sources[@]}"
+# Run in isolated processes so Foundation selects the language before loading any strings.
+localized="$STAGING/LocalizationTests.app/Contents"
+mkdir -p "$localized/MacOS"
+cp "$APP/Contents/Info.plist" "$localized/"
+plutil -replace CFBundleIdentifier -string "app.texwing.localization-test.$(uuidgen)" "$localized/Info.plist"
+# Keep the offscreen AppKit tests out of the Dock and the menu bar.
+plutil -remove LSUIElement "$localized/Info.plist"
+plutil -insert LSBackgroundOnly -bool true "$localized/Info.plist"
+cp -R "$RES" "$localized/Resources"
+xcrun swiftc "${flags[@]}" "${testlink[@]}" -D TEST_INTENTS "${sources[@]}" Tests/LocalizationTests.swift -o "$localized/MacOS/TeXwing"
+for language in ko en ja zh-Hans zh-Hant; do
+    "$localized/MacOS/TeXwing" "$language" -AppleLanguages "($language)"
+done
+"$localized/MacOS/TeXwing" zh-Hans -AppleLanguages '(zh-CN)'
+"$localized/MacOS/TeXwing" zh-Hant -AppleLanguages '(zh-TW)'
+"$localized/MacOS/TeXwing" en -AppleLanguages '(fr)'
 bash Tools/verify-native.sh "$APP"
 # Distribution builds use Xcode export in Tools/release.sh, never this development path.
 codesign --force --timestamp=none --sign "${SIGN_IDENTITY:--}" "$framework"

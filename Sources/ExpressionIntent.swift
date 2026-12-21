@@ -48,7 +48,7 @@ struct TeXwingExpressionQuery: EntityStringQuery {
     ]
     static func examples() -> [TeXwingExpression] {
         ["f(x)", "x \\in A", "\\exists x \\in A", "\\alpha", "\\mathbb{R}", "A_1 \\cup A_2"]
-            .compactMap { exact($0,note:"예시") }
+            .compactMap { exact($0,note:L10n.text("예시")) }
     }
     static func exact(_ source: String, note: String = "") -> TeXwingExpression? {
         guard !source.isEmpty, source.utf16.count <= maxUnits,
@@ -95,7 +95,7 @@ struct TeXwingExpressionQuery: EntityStringQuery {
                 let stem = String(body.dropLast())
                 if let word = CommandSpan.find(in:stem, selection:NSRange(location:stem.utf16.count,length:0)),
                    let args = templates[String(word.prefix.dropFirst())] {
-                    for arg in args { append(body + arg + "}" + closer, "인수 예시") }
+                    for arg in args { append(body + arg + "}" + closer, L10n.text("인수 예시")) }
                 }
             }
             return rows
@@ -112,7 +112,7 @@ struct TeXwingExpressionQuery: EntityStringQuery {
             if c.needsArgument {
                 guard let samples = templates[String(c.name.dropFirst())] else { continue }
                 for sample in samples.prefix(c.name == span.prefix ? 5 : 1) {
-                    append(before + c.name + "{" + sample + "}" + closer,"인수 예시")
+                    append(before + c.name + "{" + sample + "}" + closer,L10n.text("인수 예시"))
                 }
             } else if c.glyph != "⋯" {
                 append(before + c.name + closer, c.detail)

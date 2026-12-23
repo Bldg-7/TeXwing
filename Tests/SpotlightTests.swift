@@ -16,13 +16,18 @@ import Foundation
         precondition(keys.map(\.glyph) == ["∈","∀","∃"])
         let square = TeXwingBridge.convert("x^2")
         precondition(square.hasSuffix("²"))
-        print("5 Spotlight query/bridge checks passed. No system clipboard access.")
+        precondition(TeXwingBridge.convert("A_f") == "𝐴_f")
+        for source in ["A_{", "\\madeup", "\\frac{1}", "x}", "$x"] {
+            precondition(TeXwingBridge.convert(source).isEmpty && SpotlightMath.exact(source) == nil)
+        }
+        print("Spotlight query and diagnostic checks passed. No system clipboard access.")
         let live = TeXwingExpressionQuery()
         let examples = try await live.suggestedEntities()
         precondition(examples.first?.result == "𝑓(𝑥)")
         var count = 0
         for (raw, expected) in [
             ("\\LaTeX{}","𝐿ᴬ𝑇ᴇ𝑋"), ("\\Latex{}","𝐿ᴬ𝑇ᴇ𝑋"), ("\\latex","𝐿ᴬ𝑇ᴇ𝑋"),
+            ("A_f","𝐴_f"), ("A_{dfg}+B_x","𝐴_{dfg} + 𝐵ₓ"),
             ("f(x)","𝑓(𝑥)"), ("$f$","𝑓"), ("x^2","𝑥²"),
             ("f(x) \\in","𝑓(𝑥) ∈"), ("f(x) \\in \\mathbb{R}","𝑓(𝑥) ∈ ℝ"),
             ("f(x) \\in \\mathb","𝑓(𝑥) ∈ ℝ"), ("x \\subs","𝑥 ⊆"),
@@ -48,6 +53,17 @@ import Foundation
         let invalid = try await live.entities(matching:String(repeating:"x",count:1025))
         precondition(invalid.isEmpty)
         precondition(testClipboard == nil)
+        let direct = CopyTeXwingIntent()
+        direct.expression = "A_{"
+        do {
+            _ = try await direct.perform()
+            preconditionFailure("An incomplete expression must not overwrite the clipboard")
+        } catch {
+            precondition(testClipboard == nil)
+        }
+        direct.expression = "A_{dfg}+B_x"
+        _ = try await direct.perform()
+        precondition(testClipboard == "𝐴_{dfg} + 𝐵ₓ")
         let chosen = hits.first!
         let intent = LiveTeXwingIntent()
         intent.expression = chosen

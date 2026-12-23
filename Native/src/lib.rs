@@ -1,13 +1,14 @@
 mod data;
+mod diagnostic;
 mod input;
+pub use diagnostic::{Code, Conversion, Diagnostic, Severity};
 #[rustfmt::skip]
 #[path = "../data/extras.rs"]
 mod extras;
 mod ops;
 use extras::{CONDITIONAL, SPACED};
 use serde::Deserialize;
-use std::collections::{HashMap, HashSet};
-use unicode_normalization::UnicodeNormalization;
+use std::collections::HashMap;
 type Table = HashMap<String, String>;
 #[derive(Deserialize)]
 struct Hint {
@@ -23,8 +24,6 @@ struct Hint {
 #[derive(Deserialize)]
 struct Dict {
     hints: Vec<Hint>,
-    #[serde(skip)]
-    functions: HashSet<String>,
     #[serde(skip)]
     italic: bool,
     commands: Table,
@@ -50,9 +49,6 @@ impl Engine {
         d.commands
             .insert("\\longrightsquiglearrow".to_owned(), "⟿".to_owned());
         for h in &mut d.hints {
-            if h.insert.contains("{}") {
-                d.functions.insert(h.name.clone());
-            }
             let key = h.name.trim_start_matches('\\');
             h.rank = data::PREFERRED
                 .iter()
@@ -97,25 +93,48 @@ impl Engine {
         }
         classes.into_iter().flatten().collect()
     }
-    fn formula(&self, s: &str, issue: &mut bool, budget: &mut usize) -> String {
+    fn formula(
+        &self,
+        s: &str,
+        base: usize,
+        auto_spacing: bool,
+        diagnostics: &mut Vec<Diagnostic>,
+        budget: &mut usize,
+    ) -> String {
+        let mut offsets = vec![base];
+        let v = s
+            .chars()
+            .inspect(|c| {
+                offsets.push(offsets.last().unwrap() + c.len_utf16());
+            })
+            .collect();
         let mut p = Parser {
             d: &self.dict,
-            v: s.chars().collect(),
+            v,
+            offsets,
             i: 0,
-            issue: false,
+            groups: 0,
+            diagnostics,
             budget: *budget,
         };
         let raw = p.seq(Font::Math, 0, false).unwrap_or_default();
-        *issue |= p.issue;
         *budget = p.budget;
         if p.budget == 0 {
-            return s.to_owned();
+            return String::new();
         }
         let mut out = String::with_capacity(raw.len());
         let mut defer_space = false;
         let mut suppress = false;
         let mut input = raw.chars().peekable();
         while let Some(ch) = input.next() {
+            if ch == parser::LITERAL {
+                // Original fragments never participate in operator spacing.
+                if let Some(c) = input.next() {
+                    out.push(c);
+                }
+                suppress = false;
+                continue;
+            }
             if ch == '✎' {
                 if out.ends_with(' ') {
                     out.pop();
@@ -123,13 +142,17 @@ impl Engine {
                 suppress = true;
                 continue;
             }
-            let next_mark = input.peek().is_some_and(|&c| extras::NO_SPACE.contains(c));
-            let spaced = SPACED.contains(ch);
-            let binary = CONDITIONAL.contains(ch)
+            // Only suppress generated padding. Explicit spaces, text and
+            // matrix separators are part of the parsed expression.
+            let next_mark =
+                auto_spacing && input.peek().is_some_and(|&c| extras::NO_SPACE.contains(c));
+            let spaced = auto_spacing && SPACED.contains(ch);
+            let binary = auto_spacing
+                && CONDITIONAL.contains(ch)
                 && out
                     .chars()
                     .next_back()
-                    .is_some_and(|c| extras::OPERANDS.contains(c));
+                    .is_some_and(|c| c == '}' || extras::OPERANDS.contains(c));
             if (spaced || binary) && !suppress && !out.is_empty() && !out.ends_with([' ', '\n']) {
                 out.push(' ')
             }
@@ -148,25 +171,14 @@ impl Engine {
         }
         out.trim().to_owned()
     }
-    pub fn convert(&self, s: &str) -> (String, &'static str) {
-        if s.len() > 8192 * 3 {
-            return (String::new(), input::LONG);
+    pub fn convert(&self, s: &str) -> Conversion {
+        self.convert_with_spacing(s, true)
+    }
+    pub fn convert_with_spacing(&self, s: &str, auto_spacing: bool) -> Conversion {
+        if s.len() > 8192 * 3 || s.encode_utf16().count() > 8192 {
+            return Conversion::failure(Code::TooLong);
         }
-        let normalized = input::normalize(s);
-        let warning = match self.validate(&normalized) {
-            Ok(msg) => msg,
-            Err(input::LONG) => return (String::new(), input::LONG),
-            Err(msg) => return (s.to_owned(), msg),
-        };
-        let (value, unresolved) = self.render(&normalized);
-        (
-            value.trim().nfc().collect(),
-            if warning.is_empty() && unresolved {
-                input::SYNTAX
-            } else {
-                warning
-            },
-        )
+        self.render(s, auto_spacing)
     }
 }
 mod bridge;

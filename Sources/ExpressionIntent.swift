@@ -54,7 +54,7 @@ struct TeXwingExpressionQuery: EntityStringQuery {
         guard !source.isEmpty, source.utf16.count <= maxUnits,
               !source.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else { return nil }
         let conversion = MathEngine.shared.convert(source, italic:MathEngine.usesMathLetters)
-        guard conversion.warning == nil, !conversion.text.isEmpty else { return nil }
+        guard conversion.canCommit else { return nil }
         return TeXwingExpression(id:source,result:conversion.text,note:note)
     }
 
@@ -140,8 +140,7 @@ struct LiveTeXwingIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let value = expression.result
-        guard !value.isEmpty else {
+        guard let value = SpotlightMath.exact(expression.id)?.result else {
             throw $expression.needsValueError("목록에서 수식을 선택해 주세요.")
         }
         try copyToClipboard(value)

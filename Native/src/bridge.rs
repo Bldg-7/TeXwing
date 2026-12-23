@@ -50,27 +50,47 @@ pub struct Indices {
     len: usize,
 }
 #[repr(C)]
+pub struct Diagnostic {
+    code: Text,
+    severity: u32,
+    location: usize,
+    length: usize,
+}
+#[repr(C)]
 pub struct Conversion {
     text: Text,
-    warning: Text,
+    diagnostics: *const Diagnostic,
+    count: usize,
 }
 
-impl Conversion {
-    fn new(s: String, warning: &'static str) -> Self {
-        let bytes = s.into_bytes().into_boxed_slice();
+impl From<super::Conversion> for Conversion {
+    fn from(result: super::Conversion) -> Self {
+        let bytes = result.text.into_bytes().into_boxed_slice();
+        let diagnostics: Box<[_]> = result
+            .diagnostics
+            .into_iter()
+            .map(|d| Diagnostic {
+                code: d.code.name().into(),
+                severity: d.code.severity() as u32,
+                location: d.location,
+                length: d.length,
+            })
+            .collect();
         let len = bytes.len();
-        let ptr = Box::into_raw(bytes) as *const u8;
+        let count = diagnostics.len();
         Self {
-            text: Text { ptr, len },
-            warning: warning.into(),
+            text: Text {
+                ptr: Box::into_raw(bytes).cast(),
+                len,
+            },
+            diagnostics: Box::into_raw(diagnostics).cast(),
+            count,
         }
     }
-    fn error() -> Self {
-        Self {
-            text: Text::default(),
-            warning: "수식 구문을 확인하세요".into(),
-        }
-    }
+}
+
+fn invalid() -> Conversion {
+    super::Conversion::failure(super::Code::Invalid).into()
 }
 
 // Safety: the caller supplies length readable bytes in a single allocation.
@@ -132,17 +152,29 @@ pub unsafe extern "C" fn tw_matching(e: Option<&mut Engine>, p: *const u8, n: us
 }
 #[no_mangle]
 pub unsafe extern "C" fn tw_convert(e: Option<&Engine>, p: *const u8, n: usize) -> Conversion {
+    tw_convert_with_spacing(e, p, n, true)
+}
+#[no_mangle]
+pub unsafe extern "C" fn tw_convert_with_spacing(
+    e: Option<&Engine>,
+    p: *const u8,
+    n: usize,
+    auto_spacing: bool,
+) -> Conversion {
     let (Some(e), Some(input)) = (e, utf8(p, n)) else {
-        return Conversion::error();
+        return invalid();
     };
-    catch_unwind(|| {
-        let (out, warning) = e.convert(input);
-        Conversion::new(out, warning)
-    })
-    .unwrap_or_else(|_| Conversion::error())
+    catch_unwind(|| e.convert_with_spacing(input, auto_spacing).into())
+        .unwrap_or_else(|_| invalid())
 }
 #[no_mangle]
 pub unsafe extern "C" fn tw_release(result: Conversion) {
+    if !result.diagnostics.is_null() {
+        drop(Box::from_raw(ptr::slice_from_raw_parts_mut(
+            result.diagnostics.cast_mut(),
+            result.count,
+        )))
+    }
     let text = result.text;
     if !text.ptr.is_null() {
         drop(Box::from_raw(ptr::slice_from_raw_parts_mut(
@@ -160,9 +192,17 @@ fn bridge_checks_bad_input_and_frees_every_result() {
         assert!(!handle.is_null());
         assert_eq!(tw_count(handle.as_ref()), 899);
         assert!(tw_hint(handle.as_ref(), usize::MAX).name.ptr.is_null());
+        let compact = tw_convert_with_spacing(handle.as_ref(), b"x=1".as_ptr(), 3, false);
+        assert_eq!(utf8(compact.text.ptr, compact.text.len), Some("𝑥=1"));
+        assert_eq!(compact.count, 0);
+        tw_release(compact);
+        let default = tw_convert(handle.as_ref(), b"x=1".as_ptr(), 3);
+        assert_eq!(utf8(default.text.ptr, default.text.len), Some("𝑥 = 1"));
+        tw_release(default);
         for _ in 0..500 {
             let bad = tw_convert(handle.as_ref(), [0xffu8].as_ptr(), 1);
-            assert!(bad.warning.len > 0);
+            assert_eq!(bad.count, 1);
+            assert_eq!((*bad.diagnostics).severity, 2);
             tw_release(bad);
             let empty = tw_convert(handle.as_ref(), ptr::null(), 0);
             assert_eq!(empty.text.len, 0);

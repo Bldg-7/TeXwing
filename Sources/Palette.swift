@@ -21,7 +21,8 @@ import AppKit
     private lazy var settings = PaletteButton(icon:"ellipsis.circle",size:19,help:L10n.text("메뉴"),target:self,action:#selector(showMenu))
     private var matches = [SymbolHint]()
     private var span: CommandSpan?
-    private var lastValue = ""
+    private var conversion = Conversion("")
+    private let copyText: (String) -> Int?
     private var compact = false
     private var menuVisible = false
     private var choosing = false
@@ -36,7 +37,13 @@ import AppKit
     var onSettings: (() -> Void)?
     private var italic: Bool { MathEngine.usesMathLetters }
 
-    init(logoURL: URL? = Bundle.main.url(forResource:"LaTeX", withExtension:"svg")) {
+    init(logoURL: URL? = Bundle.main.url(forResource:"LaTeX", withExtension:"svg"),
+         copyText: @escaping (String) -> Int? = { value in
+             let pb = NSPasteboard.general
+             pb.clearContents()
+             return pb.setString(value, forType:.string) ? pb.changeCount : nil
+         }) {
+        self.copyText = copyText
         super.init()
         panel.title = "TeXwing"
         panel.titleVisibility = .hidden
@@ -88,7 +95,6 @@ import AppKit
         arrow.image = NSImage(systemSymbolName:"arrow.turn.down.right",accessibilityDescription:L10n.text("변환 결과"))
         arrow.contentTintColor = Ink.muted
         arrow.symbolConfiguration = .init(pointSize:16, weight:.medium)
-        output.isSelectable = true
         output.lineBreakMode = .byTruncatingMiddle
         output.setAccessibilityLabel(L10n.text("유니코드 미리보기"))
         count.alignment = .right
@@ -132,16 +138,20 @@ import AppKit
         refresh(force:true)
     }
 
+    isolated deinit {
+        if let selectionObserver { NotificationCenter.default.removeObserver(selectionObserver) }
+    }
+
     private func layout(hasText:Bool) {
         let margin = Metrics.margin, inset = Metrics.inset, header = Metrics.header
         let showList = !matches.isEmpty
         let rows = CGFloat(min(availableRows,matches.count)) * Metrics.rowHeight
         let preview: CGFloat = hasText ? 54 : 0
-        let listY = header + preview
-        let listHeader: CGFloat = 40
-        let end = listY + (showList ? listHeader + rows : 0)
+        let noticeY = header + preview
         let hasNotice = !state.stringValue.isEmpty
-        let full = end + (hasNotice ? 34 : (showList ? inset : 6))
+        let listY = noticeY + (hasNotice ? 28 : 0)
+        let listHeader: CGFloat = 40
+        let full = listY + (showList ? listHeader + rows + inset : 6)
         var frame = panel.frame
         frame.origin.y = frame.maxY - full
         frame.size = NSSize(width:width,height:full)
@@ -177,7 +187,7 @@ import AppKit
         table.frame.size.width = scroll.contentSize.width
         table.tableColumns.first?.width = scroll.contentSize.width
         state.isHidden = !hasNotice
-        state.frame = NSRect(x:margin-2,y:end+3,width:width-2*margin+4,height:20)
+        state.frame = NSRect(x:margin-2,y:noticeY+3,width:width-2*margin+4,height:20)
         panel.contentView?.layoutSubtreeIfNeeded()
     }
 
@@ -219,31 +229,25 @@ import AppKit
         let field = input.currentEditor() as? NSTextView
         let text = field?.string ?? input.stringValue
         let selection = field?.selectedRange() ?? NSRange(location:text.utf16.count,length:0)
-        let key = "\(selection.location),\(selection.length),\(italic),\(compact),\(text)"
+        let spacing = MathEngine.usesOperatorSpacing
+        let key = "\(selection.location),\(selection.length),\(italic),\(spacing),\(compact),\(text)"
         if !force && key == currentKey { return }
         currentKey = key
         let hasText = !text.isEmpty
-        let result = engine.convert(text, italic:italic)
-        lastValue = result.text
+        conversion = engine.convert(text, italic:italic)
         span = CommandSpan.find(in:text,selection:selection)
         let prefix = span?.prefix ?? ""
         matches = (!compact && (!hasText || span != nil)) ? engine.matching(prefix) : []
-        let exact = matches.first?.accepts(prefix) == true
-        let incomplete = !prefix.isEmpty && !exact && !matches.isEmpty && NSMaxRange(span!.range) == text.utf16.count
-        if incomplete, let span {
-            // Preserve the unfinished word instead of interpreting it as an accent.
-            let base = engine.convert((text as NSString).substring(to:span.range.location), italic:italic).text
-            lastValue = (base.isEmpty ? "" : base + " ") + prefix
-        }
-        output.stringValue = lastValue.isEmpty ? "…" : lastValue.replacingOccurrences(of:"\n",with:"  ↵  ")
-        output.toolTip = lastValue
-        copy.isEnabled = !lastValue.isEmpty
+        let preview = conversion.text
+        output.stringValue = preview.isEmpty ? "…" : preview.replacingOccurrences(of:"\n",with:"  ↵  ")
+        output.toolTip = preview
+        output.isSelectable = conversion.canCommit
+        copy.isEnabled = conversion.canCommit
         section.stringValue = hasText ? L10n.text("명령어 제안") : L10n.text("수학 기호")
         count.stringValue = hasText ? L10n.resultCount(matches.count) : L10n.text("\\ 입력으로 검색")
-        state.stringValue = ""
-        state.toolTip = nil
-        if let problem = engine.engineIssue { report(problem) }
-        else if !incomplete, let warning = result.warning { report(warning) }
+        state.stringValue = conversion.diagnosticSummary ?? ""
+        state.textColor = conversion.diagnostics.first?.severity == .error ? .systemRed : .systemOrange
+        state.toolTip = conversion.diagnostics.isEmpty ? nil : conversion.diagnostics.map(\.message).joined(separator:"\n")
         layout(hasText:hasText)
         table.reloadData()
         if !matches.isEmpty {
@@ -251,10 +255,11 @@ import AppKit
             table.scrollRowToVisible(0)
         }
     }
-    private func report(_ message:String) {
-        state.textColor = .systemOrange
+    private func report(_ message:String, color:NSColor = .systemRed) {
+        state.textColor = color
         state.stringValue = message
         state.toolTip = message
+        layout(hasText:!resultBox.isHidden)
     }
     func numberOfRows(in tableView:NSTableView) -> Int { matches.count }
     func tableView(_ tableView:NSTableView,rowViewForRow row:Int) -> NSTableRowView? { CommandRow() }
@@ -339,20 +344,27 @@ import AppKit
     }
     @objc private func copyPressed() { submit(paste:false) }
     private func submit(paste: Bool) {
-        guard !lastValue.isEmpty else { report(L10n.text("복사할 수식이 없습니다")); return }
-        let pb = NSPasteboard.general
-        pb.clearContents()
-        guard pb.setString(lastValue,forType:.string) else { report(L10n.text("복사할 수 없습니다")); return }
+        // Keyboard submission bypasses the disabled copy button. Validate the
+        // live editor before touching the clipboard, including on ⌘Return.
+        refresh()
+        guard conversion.canCommit else {
+            if conversion.diagnostics.first?.severity != .error {
+                report(conversion.incompleteMessage ?? L10n.text("복사할 수식이 없습니다"))
+            }
+            return
+        }
+        guard let change = copyText(conversion.text) else { report(L10n.text("복사할 수 없습니다")); return }
         guard paste else { hide(); return }
-        guard let target = previous, !target.isTerminated else { report(L10n.text("복사됨 · 원하는 곳에서 ⌘V")); layout(hasText:true); return }
+        guard let target = previous, !target.isTerminated else {
+            report(L10n.text("복사됨 · 원하는 곳에서 ⌘V"), color:.systemOrange)
+            return
+        }
         guard AXIsProcessTrusted() else {
-            report(L10n.text("복사됨 · 자동 붙여넣기는 손쉬운 사용 허용 필요"))
-            layout(hasText:!input.stringValue.isEmpty)
+            report(L10n.text("복사됨 · 자동 붙여넣기는 손쉬운 사용 허용 필요"), color:.systemOrange)
             return
         }
         hide()
         let pid = target.processIdentifier
-        let change = pb.changeCount
         // Never paste if focus or the clipboard changed while switching apps.
         DispatchQueue.main.asyncAfter(deadline:.now()+0.18) {
             guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid,

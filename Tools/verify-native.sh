@@ -3,7 +3,11 @@
 set -euo pipefail
 app=$1
 binary="$app/Contents/MacOS/TeXwing"
-files=("$binary")
+helper="$app/Contents/Helpers/TeXwingInput.app"
+ime="$helper/Contents/MacOS/TeXwingInput"
+test -x "$ime"
+test "$(plutil -extract InputMethodServerControllerClass raw -o - "$helper/Contents/Info.plist")" = TeXwingInputController
+files=("$binary" "$ime")
 if [[ -f "$binary.debug.dylib" ]]; then files+=("$binary.debug.dylib"); fi
 deps=$(xcrun otool -arch all -L "${files[@]}")
 if [[ "$deps" == *JavaScriptCore.framework/* || -e "$app/Contents/Resources/Math.js" ]]; then

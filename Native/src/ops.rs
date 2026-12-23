@@ -146,9 +146,6 @@ pub fn fraction(a: &str, b: &str, sup: &Table, sub: &Table, star: bool) -> Strin
     format!("{}/{}", flank(a, above), flank(b, below))
 }
 pub fn matrix(s: &str) -> String {
-    if !(s.starts_with('[') && s.ends_with(']')) {
-        return format!("\\matrix{{{s}}}");
-    }
     let rows = s[1..s.len() - 1].split("][").collect::<Vec<_>>();
     rows.iter()
         .enumerate()

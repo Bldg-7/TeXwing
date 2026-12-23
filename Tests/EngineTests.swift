@@ -22,14 +22,39 @@ import Foundation
             ("\\(f(x)\\)","𝑓(𝑥)"), ("\\subseteq", "⊆"), ("\\iff","⟺")
         ] {
             let r = e.convert(source)
-            expect(r.text.filter{!$0.isWhitespace} == value.filter{!$0.isWhitespace} && r.warning == nil, "\(source) got \(r)")
+            expect(r.text.filter{!$0.isWhitespace} == value.filter{!$0.isWhitespace} && r.diagnostics.isEmpty && r.isComplete, "\(source) got \(r)")
         }
         expect(e.convert("f(x)", italic: false).text == "f(x)", "plain")
         expect(e.convert("₩alpha").text == "𝛼", "Korean keyboard")
         expect(e.convert("f(x) \\in \\mathbb{R}").text == "𝑓(𝑥) ∈ ℝ", "real function")
         for (command, symbol) in [("\\le", "≤"), ("\\ge", "≥"), ("\\ne", "≠")] {
             let result = e.convert(command)
-            expect(result.text == symbol && result.warning == nil, "built-in shorthand \(command)")
+            expect(result.text == symbol && result.diagnostics.isEmpty && result.isComplete, "built-in shorthand \(command)")
+        }
+        for (source, value, code) in [
+            ("A_f","𝐴_f","unsupported_subscript"),
+            ("A_{dfg}+B_x","𝐴_{dfg} + 𝐵ₓ","unsupported_subscript"),
+            ("A_{i + f}","𝐴_{i + f}","unsupported_subscript"),
+            ("x^{n^2}","𝑥^{n^2}","unsupported_superscript"),
+            (#"\overrightarrow{AB}"#,#"\overrightarrow{AB}"#,"unsupported_accent"),
+            (#"\binom{n}{k}"#,#"\binom{n}{k}"#,"unsupported"),
+            (#"\underset{n\to\infty}{\lim}"#,#"\underset{n\to\infty}{\lim}"#,"unsupported_annotation")
+        ] {
+            let result = e.convert(source)
+            expect(result.canCommit && result.text == value && result.diagnostics.count == 1
+                   && result.diagnostics.first?.code == code && result.diagnostics.first?.severity == .warning,
+                   "\(source) fallback \(result)")
+        }
+        let mixed = e.convert("🌱 $A_{dfg}$ 와 $x}$")
+        expect(!mixed.canCommit && mixed.diagnostics.map(\.code) == ["extra_brace","unsupported_subscript"]
+               && mixed.diagnostics.last?.range == NSRange(location: 5, length: 6), "UTF-16 and severity order \(mixed)")
+        for source in ["A_{", "x_", "\\subse", "\\frac{1}", "$x"] {
+            let result = e.convert(source)
+            expect(!result.canCommit && !result.isComplete && result.diagnostics.isEmpty, "pending \(source)")
+        }
+        for source in ["A}", "A_{}", "A_{\\unknown}"] {
+            let result = e.convert(source)
+            expect(!result.canCommit && result.diagnostics.first?.severity == .error, "syntax \(source)")
         }
         let standard = MathEngine(italic: false)
         expect(standard.matching("\\alpha").first?.glyph == "α", "roman Greek")
@@ -37,7 +62,7 @@ import Foundation
         expect(e.convert("\\alpha + f(x)").text == "𝛼 + 𝑓(𝑥)", "math defaults")
         for source in ["\\overset{}{}", "\\underset{}{}", "\\stackrel{}{}"] {
             let result = e.convert(source)
-            expect(result.text.isEmpty && result.warning == "인수를 입력하세요", "empty stack \(source)")
+            expect(result.text.isEmpty && result.diagnostics.first?.code == "empty_argument", "empty stack \(source)")
         }
         let logo = "𝐿ᴬ𝑇ᴇ𝑋"
         for name in ["\\LaTeX", "\\Latex", "\\latex"] {
@@ -46,7 +71,7 @@ import Foundation
             for source in [name, name + "{}"] {
                 for italic in [true, false] {
                     let result = e.convert(source, italic: italic)
-                    expect(result.text == logo && result.warning == nil, "\(source), italic \(italic) got \(result)")
+                    expect(result.text == logo && result.diagnostics.isEmpty && result.isComplete, "\(source), italic \(italic) got \(result)")
                 }
             }
         }
@@ -56,14 +81,14 @@ import Foundation
             ("\\Latex{}\\mathrm{f}", logo + "f"), ("\\TeX{}", "𝑇ᴇ𝑋")
         ] {
             let result = e.convert(source)
-            expect(result.text == value && result.warning == nil, "\(source) got \(result)")
+            expect(result.text == value && result.diagnostics.isEmpty && result.isComplete, "\(source) got \(result)")
         }
         expect(e.convert("\\\\Latex{}", italic: false).text == "Latex", "escaped logo")
         expect(e.convert("\\LatexExtra").text == "\\LatexExtra", "longer command")
         expect(e.convert("\\Latex2").text == "\\Latex2", "digit in command")
-        expect(e.convert("\\Latex{} + \\sqrt{}").warning == "인수를 입력하세요", "other empty argument")
-        expect(e.convert("\\unknown").warning != nil, "unknown command")
-        expect(e.convert("\\mathbb{").warning != nil, "unclosed")
+        expect(e.convert("\\Latex{} + \\sqrt{}").diagnostics.first?.code == "empty_argument", "other empty argument")
+        expect(e.convert("\\unknown").diagnostics.first?.code == "unknown_command", "unknown command")
+        expect(!e.convert("\\mathbb{").isComplete, "unclosed")
         expect(e.convert(String(repeating: "x", count: 8193)).text == "", "oversized input")
         expect(e.matching("\\in").first?.glyph == "∈", "exact ranking")
         expect(e.matching("al").first?.name == "\\alpha", "prefix")

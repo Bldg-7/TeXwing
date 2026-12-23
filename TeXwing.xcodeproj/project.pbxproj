@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FA1100000000000000000002 /* InputSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1100000000000000000001 /* InputSources.swift */; };
 		B11200000000000000000014 /* Application.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000000 /* Application.swift */; };
 		B11200000000000000000015 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000001 /* Components.swift */; };
 		B11200000000000000000016 /* Engine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11200000000000000000002 /* Engine.swift */; };
@@ -29,6 +30,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		FA1100000000000000000001 /* InputSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InputSources.swift; sourceTree = "<group>"; };
+		FA1100000000000000000003 /* InputMethod */ = {isa = PBXFileReference; lastKnownFileType = folder; path = InputMethod; sourceTree = "<group>"; };
 		B11200000000000000000000 /* Application.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Application.swift; sourceTree = "<group>"; };
 		B11200000000000000000001 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		B11200000000000000000002 /* Engine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Engine.swift; sourceTree = "<group>"; };
@@ -80,6 +83,7 @@
 			isa = PBXGroup;
 			children = (
 				B11200000000000000000029 /* Sources */,
+				FA1100000000000000000003 /* InputMethod */,
 				B1120000000000000000002A /* XcodeResources */,
 				B1120000000000000000000A /* Info.plist */,
 				B1120000000000000000002B /* Products */,
@@ -94,6 +98,7 @@
 				B11200000000000000000002 /* Engine.swift */,
 				B11200000000000000000003 /* ExpressionIntent.swift */,
 				B11200000000000000000004 /* GlobalShortcut.swift */,
+				FA1100000000000000000001 /* InputSources.swift */,
 				CF1000000000000000000000 /* Localization.swift */,
 				B11200000000000000000005 /* Palette.swift */,
 				B11200000000000000000006 /* Spotlight.swift */,
@@ -137,6 +142,7 @@
 				B11200000000000000000032 /* Sources */,
 				B11200000000000000000033 /* Frameworks */,
 				B11200000000000000000034 /* Resources */,
+				FA1100000000000000000004 /* Embed TeXwing input method */,
 			);
 			buildRules = (
 			);
@@ -209,6 +215,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		FA1100000000000000000004 /* Embed TeXwing input method */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/libtexwing_core.a",
+				"$(SRCROOT)/Tools/build-input-method.sh",
+				"$(SRCROOT)/InputMethod/Info.plist",
+				"$(SRCROOT)/InputMethod/TeXwingInputTemplate.tiff",
+			);
+			name = "Embed TeXwing input method";
+			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/TeXwingInput.app",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "exec /bin/bash \"$SRCROOT/Tools/build-input-method.sh\" \"$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers\" \"$BUILT_PRODUCTS_DIR/libtexwing_core.a\" $ARCHS\n";
+		};
 		B11200000000000000000035 /* Build Rust engine */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -240,6 +265,7 @@
 				B11200000000000000000016 /* Engine.swift in Sources */,
 				B11200000000000000000017 /* ExpressionIntent.swift in Sources */,
 				B11200000000000000000018 /* GlobalShortcut.swift in Sources */,
+				FA1100000000000000000002 /* InputSources.swift in Sources */,
 				CF1000000000000000000001 /* Localization.swift in Sources */,
 				B11200000000000000000019 /* Palette.swift in Sources */,
 				B1120000000000000000001A /* Spotlight.swift in Sources */,

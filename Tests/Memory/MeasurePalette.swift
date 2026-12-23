@@ -1,6 +1,27 @@
 import AppKit
 import Darwin
 
+#if JS_BASELINE
+// The archived 1.0.1 engine always uses automatic spacing.
+extension MathEngine {
+    static var usesOperatorSpacing = true
+}
+// Adapt the archived single-warning API without modifying the baseline.
+struct LegacyDiagnostic {
+    enum Severity { case warning, error }
+    let message: String
+    let severity = Severity.warning
+}
+extension Conversion {
+    var canCommit: Bool { warning == nil && !text.isEmpty }
+    var diagnosticSummary: String? { warning }
+    var incompleteMessage: String? { nil }
+    var diagnostics: [LegacyDiagnostic] {
+        warning.map { [LegacyDiagnostic(message: $0)] } ?? []
+    }
+}
+#endif
+
 private func footprint() -> UInt64 {
     var vm = task_vm_info_data_t()
     let capacity = MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size

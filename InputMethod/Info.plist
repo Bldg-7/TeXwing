@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>app.texwing.inputmethod.TeXwing</string>
+  <key>CFBundleExecutable</key><string>TeXwingInput</string>
+  <key>CFBundleName</key><string>TeXwing IME</string>
+  <key>CFBundleDisplayName</key><string>TeXwing IME</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleIconFile</key><string>TeXwing.icns</string>
+  <key>LSMinimumSystemVersion</key><string>26.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>InputMethodConnectionName</key><string>app.texwing.inputmethod.TeXwing_Connection</string>
+  <key>InputMethodServerControllerClass</key><string>TeXwingInputController</string>
+  <key>TISInputSourceID</key><string>app.texwing.inputmethod.TeXwing</string>
+  <key>TISIntendedLanguage</key><string>en</string>
+  <key>tsInputMethodCharacterRepertoireKey</key><array><string>Latn</string></array>
+  <key>TISIconIsTemplate</key><true/>
+  <key>TISIconLabels</key><dict><key>Primary</key><string>𝑓</string></dict>
+  <key>tsInputMethodIconFileKey</key><string>TeXwingInputTemplate.tiff</string>
+  <key>ComponentInputModeDict</key>
+  <dict>
+    <key>tsInputModeListKey</key>
+    <dict>
+      <key>com.apple.inputmethod.Roman</key>
+      <dict>
+        <key>TISInputSourceID</key><string>app.texwing.inputmethod.TeXwing.Roman</string>
+        <key>TISIntendedLanguage</key><string>en</string>
+        <key>tsInputModeScriptKey</key><string>smRoman</string>
+        <key>tsInputModePrimaryInScriptKey</key><true/>
+        <key>tsInputModeDefaultStateKey</key><true/>
+        <key>tsInputModeIsVisibleKey</key><true/>
+        <key>TISIconLabels</key><dict><key>Primary</key><string>𝑓</string></dict>
+        <key>tsInputModeMenuIconFileKey</key><string>TeXwingInputTemplate.tiff</string>
+        <key>tsInputModePaletteIconFileKey</key><string>TeXwingInputTemplate.tiff</string>
+      </dict>
+    </dict>
+    <key>tsVisibleInputModeOrderedArrayKey</key>
+    <array><string>com.apple.inputmethod.Roman</string></array>
+  </dict>
+</dict></plist>

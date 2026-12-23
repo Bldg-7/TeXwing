@@ -131,6 +131,35 @@ private func describe(_ s: String) -> String {
     return String(reflecting: s)
 }
 
+// Cases that intentionally differ from MatTalX have an explicit output and
+// diagnostic expectation. Everything else stays on the legacy byte comparison.
+private func revised(_ input: String, italic: Bool) -> (text: String, code: String?)? {
+    switch input {
+    case "₩", "₩al", "₩alp", "₩alph", #"\frac{a}"#: return (input, "pending")
+    case #"\text{확률} = p"#: return (italic ? "확률 = 𝑝" : "확률 = p", nil)
+    case #"\vec{AB}"#: return (input, "unsupported_accent")
+    case #"\matrix{[1,2][3,4]}"#: return ("⎡ 1 2 ⎤\n⎣ 3 4 ⎦", nil)
+    case #"\matrix{[a,b][c,d]}"#: return (italic ? "⎡ 𝑎 𝑏 ⎤\n⎣ 𝑐 𝑑 ⎦" : "⎡ a b ⎤\n⎣ c d ⎦", nil)
+    case #"\binom{n}{k}"#, #"\begin{matrix}a&b\\c&d\end{matrix}"#: return (input, "unsupported")
+    case #"\frac 1 2"#: return ("¹∕₂", nil)
+    case #"\foo{x}"#: return (input, "unknown_command")
+    case #"\nabla f(P) \cdot d = \lim_{h\to0}\frac{f(P+hd)-f(P)}{h}"#:
+        return ((italic ? "∇𝑓(𝑃)·𝑑" : "∇f(P)·d") + " = limₕ  \u{362}  ₀ᶠ⁽ᴾ⁺ʰᵈ⁾⁻ᶠ⁽ᴾ⁾∕ₕ", nil)
+    case #"\forall x\in A,\ \exists y\in B:f(x)=y"#: return (italic ? "∀𝑥 ∈ 𝐴, ∃𝑦 ∈ 𝐵∶𝑓(𝑥) = 𝑦" : "∀x ∈ A, ∃y ∈ B:f(x) = y", nil)
+    case #"x_n \xrightarrow{n \to \infty} x"#: return (italic ? #"𝑥ₙ\xrightarrow{n \to \infty}𝑥"# : #"xₙ\xrightarrow{n \to \infty}x"#, "unsupported")
+    case #"\sum_{k=0}^{n}\binom{n}{k}=2^n"#: return (#"∑ₖ₌₀ⁿ\binom{n}{k} = 2ⁿ"#, "unsupported")
+    case #"e^{i\pi}+1=0"#: return (italic ? #"𝑒^{i\pi} + 1 = 0"# : #"e^{i\pi} + 1 = 0"#, "unsupported_superscript")
+    case #"\\"#: return ("", nil)
+    case #"\not{=}"#: return ("≠", nil)
+    case #"\overset{+}{y}"#, #"\underset{+}{y}"#, #"\stackrel{+}{y}"#: return (input, "unsupported_annotation")
+    default: return nil
+    }
+}
+
+private extension Conversion {
+    var status: String? { diagnostics.first?.code ?? (isComplete ? nil : "pending") }
+}
+
 @MainActor @main struct Parity {
     static func main() {
         let args = CommandLine.arguments
@@ -160,8 +189,12 @@ private func describe(_ s: String) -> String {
                 for query in inputs {
                     let a = reference.convert(query, italic: italic)
                     let b = engine.convert(query, italic: italic)
-                    if !a.text.utf8.elementsEqual(b.text.utf8) || a.warning != b.warning {
-                        bad.append("\(describe(query)) JS=\(describe(a.text)) [\(a.warning ?? "-")] Rust=\(describe(b.text)) [\(b.warning ?? "-")]")
+                    if let expected = revised(query, italic: italic) {
+                        if !expected.text.utf8.elementsEqual(b.text.utf8) || expected.code != b.status {
+                            bad.append("\(describe(query)) expected \(describe(expected.text)) [\(expected.code ?? "-")] got \(describe(b.text)) [\(b.status ?? "-")]")
+                        }
+                    } else if !a.text.utf8.elementsEqual(b.text.utf8) || (a.warning != nil) != (b.status != nil) {
+                        bad.append("\(describe(query)) JS=\(describe(a.text)) [\(a.warning ?? "-")] Rust=\(describe(b.text)) [\(b.status ?? "-")]")
                     }
                 }
                 report(group, inputs.count, bad, required: required)
@@ -177,7 +210,7 @@ private func describe(_ s: String) -> String {
                 let expectedNormal = reference.convert(q, italic: italic)
                 if !override.text.utf8.elementsEqual(expectedOverride.text.utf8)
                     || !normal.text.utf8.elementsEqual(expectedNormal.text.utf8)
-                    || normal.warning != expectedNormal.warning || override.warning != expectedOverride.warning {
+                    || (normal.status != nil) != (expectedNormal.warning != nil) || (override.status != nil) != (expectedOverride.warning != nil) {
                     modeErrors.append("\(describe(q)) preview \(describe(override.text)) default \(describe(normal.text))")
                 }
             }
@@ -228,7 +261,7 @@ private func describe(_ s: String) -> String {
             var warnings = [String]()
             for query in stackInputs {
                 let a = reference.convert(query, italic: italic), b = engine.convert(query, italic: italic)
-                if a.warning != "인수를 입력하세요" || b.warning != a.warning { warnings.append(query) }
+                if a.warning != "인수를 입력하세요" || b.diagnostics.first?.code != "empty_argument" || b.canCommit { warnings.append(query) }
             }
             report("empty stack warnings", stackInputs.count, warnings)
             if probe {

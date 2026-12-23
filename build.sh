@@ -34,8 +34,15 @@ xcrun swiftc "${flags[@]}" Sources/Localization.swift Sources/Engine.swift Tests
 "$BUILD/Tests"
 # Link JavaScriptCore only in the independent compatibility test.
 bash Tests/NativeParity/run.sh "$BUILD/native/libtexwing_core.a"
-xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Localization.swift Sources/Engine.swift Sources/Updates.swift Sources/GlobalShortcut.swift Tests/ShortcutTests.swift -o "$BUILD/ShortcutTests"
+xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Localization.swift Sources/Engine.swift Sources/Updates.swift Sources/InputSources.swift Sources/GlobalShortcut.swift Tests/ShortcutTests.swift -o "$BUILD/ShortcutTests"
 "$BUILD/ShortcutTests"
+bash Tools/build-input-method.sh "$APP/Contents/Helpers" "$BUILD/native/libtexwing_core.a" arm64
+xcrun swiftc "${flags[@]}" -D TEXWING_INPUT_METHOD -D TEST_INPUT_METHOD \
+    Sources/Localization.swift Sources/Engine.swift InputMethod/*.swift Tests/InputMethodTests.swift Tests/CandidatePlacementTests.swift -o "$BUILD/InputMethodTests"
+"$BUILD/InputMethodTests"
+"$BUILD/InputMethodTests" -romanLetters YES -automaticOperatorSpacing NO
+xcrun swiftc "${flags[@]}" Sources/Localization.swift Sources/InputSources.swift Tests/InputSourceTests.swift -o "$BUILD/InputSourceTests"
+"$BUILD/InputSourceTests" "$APP/Contents/Helpers/TeXwingInput.app"
 xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Updates.swift Tests/UpdateTests.swift -o "$BUILD/UpdateTests"
 "$BUILD/UpdateTests" Info.plist
 # Start the production controller inside an isolated bundle. Never poll a real repository.

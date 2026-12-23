@@ -214,10 +214,27 @@ final class GlobalShortcut {
     isolated deinit { unregister() }
 }
 
+@MainActor protocol InputSourceSettings {
+    var status: InputSourceStatus { get }
+    func add() async throws
+}
+
+extension InputSourceManager: InputSourceSettings {}
+
+enum InputSettingsDestination { case keyboard, folder }
+
 /// Only this key window receives recording events. No event taps or input monitoring.
 @MainActor final class SettingsWindow: NSWindow {
     private weak var owner: GlobalShortcut?
     private let mathLetters = NSSwitch()
+    private let operatorSpacing = NSSwitch()
+    private let inputSettings = NSButton(title:L10n.text("입력기 설정"), target:nil, action:nil)
+    private let inputStatus = NSTextField(labelWithString:"")
+    private var inputRefresh: Task<Void, Never>?
+    private var addingInput = false
+    private let openInputSettings: @MainActor (InputSettingsDestination) -> Bool
+    private let inputSources: any InputSourceSettings
+    private let showInputAlert: @MainActor (NSAlert) -> NSApplication.ModalResponse
     private let automaticUpdates = NSSwitch()
     private let updateDetail = NSTextField(labelWithString:"")
     private let checkNow = NSButton(title:L10n.text("지금 확인…"), target:nil, action:nil)
@@ -226,9 +243,14 @@ final class GlobalShortcut {
     private let message = NSTextField(labelWithString:"")
     private(set) var isRecording = false
 
-    init(owner: GlobalShortcut) {
+    init(owner: GlobalShortcut, inputSources: (any InputSourceSettings)? = nil,
+         openInputSettings: @escaping @MainActor (InputSettingsDestination) -> Bool = { SettingsWindow.openSettings(for: $0) },
+         showInputAlert: @escaping @MainActor (NSAlert) -> NSApplication.ModalResponse = { $0.runModal() }) {
         self.owner = owner
-        super.init(contentRect:.init(x:0,y:0,width:436,height:286),
+        self.inputSources = inputSources ?? InputSourceManager.shared
+        self.showInputAlert = showInputAlert
+        self.openInputSettings = openInputSettings
+        super.init(contentRect:.init(x:0,y:0,width:436,height:426),
                    styleMask:[.titled,.closable], backing:.buffered, defer:false)
         title = L10n.text("설정")
         isReleasedWhenClosed = false
@@ -245,6 +267,31 @@ final class GlobalShortcut {
         mathLetters.target = self
         mathLetters.action = #selector(changeMathLetters)
         mathLetters.setAccessibilityLabel(style.stringValue)
+        let spacingDivider = NSBox()
+        spacingDivider.boxType = .separator
+        let spacingIcon = NSImageView(image:NSImage(systemSymbolName:"arrow.left.and.right",accessibilityDescription:nil)!)
+        spacingIcon.symbolConfiguration = italic.symbolConfiguration
+        spacingIcon.contentTintColor = .secondaryLabelColor
+        let spacingTitle = NSTextField(labelWithString:L10n.text("연산자 자동 띄어쓰기"))
+        spacingTitle.font = style.font
+        let spacingExample = NSTextField(labelWithString:"1+2 → 1 + 2")
+        spacingExample.font = example.font
+        spacingExample.textColor = .secondaryLabelColor
+        operatorSpacing.target = self
+        operatorSpacing.action = #selector(changeOperatorSpacing)
+        operatorSpacing.setAccessibilityLabel(spacingTitle.stringValue)
+        let inputDivider = NSBox()
+        inputDivider.boxType = .separator
+        let inputIcon = NSImageView(image:NSImage(systemSymbolName:"textformat",accessibilityDescription:nil)!)
+        inputIcon.symbolConfiguration = italic.symbolConfiguration
+        inputIcon.contentTintColor = .secondaryLabelColor
+        let inputTitle = NSTextField(labelWithString:L10n.text("TeXwing IME (실험 기능)"))
+        inputTitle.font = style.font
+        inputSettings.target = self
+        inputSettings.action = #selector(showInputSettings)
+        inputSettings.bezelStyle = .glass
+        inputStatus.font = .systemFont(ofSize:NSFont.smallSystemFontSize)
+        inputStatus.textColor = .secondaryLabelColor
         let divider = NSBox()
         divider.boxType = .separator
         let updateIcon = NSImageView(image:NSImage(systemSymbolName:"arrow.down.circle",accessibilityDescription:nil)!)
@@ -282,7 +329,9 @@ final class GlobalShortcut {
         reset.toolTip = L10n.text("⌥Space로 복원")
         let done = NSButton(title:L10n.text("완료"), target:self, action:#selector(finish))
         done.keyEquivalent = "\r"
-        for item in [italic, style, example, mathLetters, divider, updateIcon, updateTitle, updateDetail,
+        for item in [italic, style, example, mathLetters, spacingDivider, spacingIcon, spacingTitle, spacingExample,
+                     operatorSpacing, inputDivider, inputIcon, inputTitle, inputStatus, inputSettings,
+                     divider, updateIcon, updateTitle, updateDetail,
                      automaticUpdates, checkNow, shortcutDivider, keyboard, title, recorder, message, reset, done] as [NSView] {
             item.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(item)
@@ -298,9 +347,38 @@ final class GlobalShortcut {
             example.topAnchor.constraint(equalTo:style.bottomAnchor,constant:3),
             mathLetters.trailingAnchor.constraint(equalTo:recorder.trailingAnchor),
             mathLetters.centerYAnchor.constraint(equalTo:style.centerYAnchor,constant:10),
+            spacingDivider.leadingAnchor.constraint(equalTo:divider.leadingAnchor),
+            spacingDivider.trailingAnchor.constraint(equalTo:divider.trailingAnchor),
+            spacingDivider.topAnchor.constraint(equalTo:example.bottomAnchor,constant:16),
+            spacingDivider.heightAnchor.constraint(equalToConstant:1),
+            spacingIcon.widthAnchor.constraint(equalTo:keyboard.widthAnchor),
+            spacingIcon.centerXAnchor.constraint(equalTo:keyboard.centerXAnchor),
+            spacingIcon.centerYAnchor.constraint(equalTo:spacingTitle.centerYAnchor),
+            spacingTitle.leadingAnchor.constraint(equalTo:title.leadingAnchor),
+            spacingTitle.topAnchor.constraint(equalTo:spacingDivider.bottomAnchor,constant:16),
+            spacingTitle.trailingAnchor.constraint(lessThanOrEqualTo:operatorSpacing.leadingAnchor,constant:-12),
+            spacingExample.leadingAnchor.constraint(equalTo:spacingTitle.leadingAnchor),
+            spacingExample.topAnchor.constraint(equalTo:spacingTitle.bottomAnchor,constant:3),
+            operatorSpacing.trailingAnchor.constraint(equalTo:mathLetters.trailingAnchor),
+            operatorSpacing.centerYAnchor.constraint(equalTo:spacingTitle.centerYAnchor,constant:10),
+            inputDivider.leadingAnchor.constraint(equalTo:divider.leadingAnchor),
+            inputDivider.trailingAnchor.constraint(equalTo:divider.trailingAnchor),
+            inputDivider.topAnchor.constraint(equalTo:spacingExample.bottomAnchor,constant:16),
+            inputDivider.heightAnchor.constraint(equalToConstant:1),
+            inputIcon.widthAnchor.constraint(equalTo:keyboard.widthAnchor),
+            inputIcon.centerXAnchor.constraint(equalTo:keyboard.centerXAnchor),
+            inputIcon.centerYAnchor.constraint(equalTo:inputTitle.centerYAnchor),
+            inputTitle.leadingAnchor.constraint(equalTo:title.leadingAnchor),
+            inputTitle.topAnchor.constraint(equalTo:inputDivider.bottomAnchor,constant:16),
+            inputTitle.trailingAnchor.constraint(lessThanOrEqualTo:inputSettings.leadingAnchor,constant:-12),
+            inputStatus.leadingAnchor.constraint(equalTo:title.leadingAnchor),
+            inputStatus.topAnchor.constraint(equalTo:inputTitle.bottomAnchor,constant:4),
+            inputStatus.trailingAnchor.constraint(lessThanOrEqualTo:inputSettings.leadingAnchor,constant:-12),
+            inputSettings.trailingAnchor.constraint(equalTo:mathLetters.trailingAnchor),
+            inputSettings.centerYAnchor.constraint(equalTo:inputTitle.centerYAnchor,constant:10),
             divider.leadingAnchor.constraint(equalTo:keyboard.leadingAnchor),
             divider.trailingAnchor.constraint(equalTo:recorder.trailingAnchor),
-            divider.topAnchor.constraint(equalTo:example.bottomAnchor,constant:16),
+            divider.topAnchor.constraint(equalTo:inputStatus.bottomAnchor,constant:16),
             divider.heightAnchor.constraint(equalToConstant:1),
             updateIcon.centerXAnchor.constraint(equalTo:keyboard.centerXAnchor),
             updateIcon.widthAnchor.constraint(equalTo:keyboard.widthAnchor),
@@ -338,8 +416,110 @@ final class GlobalShortcut {
             done.bottomAnchor.constraint(equalTo:view.bottomAnchor,constant:-18),
             done.widthAnchor.constraint(greaterThanOrEqualToConstant:72)
         ])
+        let notifications = DistributedNotificationCenter.default()
+        // Track list edits while System Settings is in front.
+        notifications.addObserver(self, selector: #selector(inputSourcesChanged(_:)),
+            name: Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String),
+            object: nil, suspensionBehavior: .deliverImmediately)
         AppUpdates.shared.onSettingsChange = { [weak self] in self?.refreshUpdates() }
         center()
+    }
+
+    @objc private func inputSourcesChanged(_ notification: Notification) {
+        if isVisible { refreshAfterSystemChange() }
+    }
+
+    private func refreshAfterSystemChange() {
+        refreshInputStatus()
+        inputRefresh?.cancel()
+        guard isVisible else { return }
+        // An input-source notification can precede publication of the list.
+        // Only retry for a short period, and stop when the window closes.
+        inputRefresh = Task { @MainActor [weak self] in
+            for delay in [100, 300, 800, 1800, 3500] {
+                do { try await Task.sleep(for: .milliseconds(delay)) }
+                catch { return }
+                guard let self, self.isVisible else { return }
+                self.refreshInputStatus()
+            }
+        }
+    }
+
+    private func refreshInputStatus() {
+        let status = inputSources.status
+        inputSettings.isEnabled = !addingInput
+        let help: String
+        if addingInput && status != .added {
+            inputStatus.stringValue = L10n.text("입력 소스에 추가 중…")
+            help = inputStatus.stringValue
+        } else {
+            switch status {
+            case .added: inputStatus.stringValue = L10n.text("입력 소스에 추가됨")
+            case .notAdded: inputStatus.stringValue = L10n.text("입력 소스에 추가 안 됨")
+            case .unknown: inputStatus.stringValue = L10n.text("입력 소스 상태 확인 불가")
+            }
+            help = status == .notAdded ? L10n.text("TeXwing IME를 입력 소스에 추가합니다.")
+                                        : L10n.text("시스템 설정 → 키보드 → 텍스트 입력 → 편집")
+        }
+        inputSettings.toolTip = help
+        inputSettings.setAccessibilityHelp(help)
+    }
+
+    override func becomeKey() {
+        super.becomeKey()
+        refreshAfterSystemChange()
+    }
+
+    private static func openSettings(for destination: InputSettingsDestination) -> Bool {
+        let workspace = NSWorkspace.shared
+        if destination == .folder {
+            let folder = MacKeyboardSources.folder
+            return workspace.selectFile(folder.path, inFileViewerRootedAtPath: "")
+                || workspace.open(folder.deletingLastPathComponent())
+        }
+        let pane = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
+        return workspace.open(URL(string: pane + "?InputSources")!) || workspace.open(URL(string: pane)!)
+    }
+
+    @objc private func showInputSettings() {
+        guard !addingInput else { return }
+        if isRecording { cancelRecording() }
+        guard inputSources.status == .notAdded else {
+            refreshInputStatus()
+            openKeyboardSettings()
+            return
+        }
+
+        addingInput = true
+        refreshInputStatus()
+        Task { @MainActor in
+            var failure: InputSourceError?
+            do { try await inputSources.add() }
+            catch { failure = error as? InputSourceError ?? .installation }
+            addingInput = false
+            refreshAfterSystemChange()
+            // A late approval is picked up by the system list observer.
+            // A timeout or declined request must not open another dialog.
+            guard let failure, failure != .change, inputSources.status != .added else { return }
+            let folder = failure == .folderAccess
+            let alert = NSAlert()
+            alert.messageText = failure.localizedDescription
+            alert.informativeText = folder ? "~/Library/Input Methods" : L10n.text("시스템 설정 → 키보드 → 텍스트 입력 → 편집")
+            alert.addButton(withTitle:L10n.text(folder ? "Finder에서 보기" : "키보드 설정 열기"))
+            alert.addButton(withTitle:L10n.text("취소")).keyEquivalent = "\u{1b}"
+            guard showInputAlert(alert) == .alertFirstButtonReturn else { return }
+            if folder, openInputSettings(.folder) { return }
+            openKeyboardSettings()
+        }
+    }
+
+    private func openKeyboardSettings() {
+        if !openInputSettings(.keyboard) {
+            let alert = NSAlert()
+            alert.messageText = L10n.text("시스템 설정 → 키보드 → 텍스트 입력 → 편집")
+            alert.addButton(withTitle:L10n.text("확인"))
+            _ = showInputAlert(alert)
+        }
     }
 
     private func refreshUpdates() {
@@ -364,7 +544,9 @@ final class GlobalShortcut {
     func prepareForDisplay() {
         cancelRecording()
         refreshUpdates()
+        refreshInputStatus()
         mathLetters.state = MathEngine.usesMathLetters ? .on : .off
+        operatorSpacing.state = MathEngine.usesOperatorSpacing ? .on : .off
     }
 
     func present() {
@@ -375,6 +557,11 @@ final class GlobalShortcut {
     @objc private func changeMathLetters() {
         if isRecording { cancelRecording() }
         MathEngine.usesMathLetters = mathLetters.state == .on
+    }
+
+    @objc private func changeOperatorSpacing() {
+        if isRecording { cancelRecording() }
+        MathEngine.usesOperatorSpacing = operatorSpacing.state == .on
     }
 
     func cancelRecording() {

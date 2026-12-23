@@ -1,0 +1,7 @@
+"CFBundleName" = "TeXwing IME";
+/* Keyboard settings uses the localized display name as a subtitle.
+   Omitting this key repeats CFBundleName beneath the input source. */
+"CFBundleDisplayName" = "";
+"com.apple.inputmethod.Roman" = "TeXwing IME";
+"app.texwing.inputmethod.TeXwing" = "TeXwing IME";
+"app.texwing.inputmethod.TeXwing.Roman" = "TeXwing IME";

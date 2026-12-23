@@ -4,7 +4,7 @@ root="$1"
 baseline="$2"
 flavor="$3"
 cd "$(dirname "$0")"
-export TMPDIR="$PWD" CLANG_MODULE_CACHE_PATH="$PWD/cache"
+export CLANG_MODULE_CACHE_PATH="$PWD/cache"
 mkdir -p cache "$flavor"
 fw="$root/.build/Sparkle-2.11.0/Sparkle.xcframework/macos-arm64_x86_64"
 test -d "$fw/Sparkle.framework"
@@ -16,9 +16,10 @@ for f in "$root"/Sources/*.swift; do
 done
 case "$flavor" in
 js) cp "$baseline/Math.js" "$flavor/"
+    flags+=(-D JS_BASELINE)
     sources+=("$baseline/Engine.swift") ;;
 rust) sources+=("$root/Sources/Engine.swift")
       flags+=(-import-objc-header "$root/Native/include/TeXwingCore.h" "$4") ;;
 *) exit 2 ;;
 esac
-swiftc "${flags[@]}" -module-name MeasurePalette "${sources[@]}" MeasurePalette.swift -o "$flavor/MeasurePalette"
+xcrun swiftc "${flags[@]}" -module-name MeasurePalette "${sources[@]}" MeasurePalette.swift -o "$flavor/MeasurePalette"

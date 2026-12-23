@@ -18,7 +18,8 @@ import AppIntents
         }
     }
     static func convert(_ input:String) -> String {
-        MathEngine.shared.convert(input,italic:MathEngine.usesMathLetters).text
+        let conversion = MathEngine.shared.convert(input, italic: MathEngine.usesMathLetters)
+        return conversion.canCommit ? conversion.text : ""
     }
     static func symbols(matching query:String) -> [(command:String,symbol:String)] {
         let engine = MathEngine.shared

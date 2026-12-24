@@ -10,7 +10,9 @@ test "$(plutil -extract InputMethodServerControllerClass raw -o - "$helper/Conte
 files=("$binary" "$ime")
 if [[ -f "$binary.debug.dylib" ]]; then files+=("$binary.debug.dylib"); fi
 deps=$(xcrun otool -arch all -L "${files[@]}")
-if [[ "$deps" == *JavaScriptCore.framework/* || -e "$app/Contents/Resources/Math.js" ]]; then
+scripts=$(find "$app/Contents/Resources" "$helper/Contents/Resources" \
+    \( -iname '*.js' -o -iname '*.cjs' -o -iname '*.mjs' \) -print -quit)
+if [[ "$deps" == *JavaScriptCore.framework/* || -n "$scripts" ]]; then
     echo 'error: 앱에 이전 JavaScript 변환 엔진이 남아 있습니다.' >&2
     exit 1
 fi

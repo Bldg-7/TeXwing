@@ -27,12 +27,11 @@ framework="$APP/Contents/Frameworks/Sparkle.framework"
 ditto --norsrc "$FW/Sparkle.framework" "$framework"
 cp XcodeResources/LaTeX.svg "$RES/LaTeX.svg"
 cp -R XcodeResources/*.lproj "$RES/"
-cp Vendor/MatTalX/LICENSE "$RES/MatTalX-LICENSE.txt"
+cp XcodeResources/MatTalX-LICENSE.txt "$RES/"
 bash Tools/build-native.sh "$BUILD/native" arm64
 flags+=(-import-objc-header "$ROOT/Native/include/TeXwingCore.h" "$BUILD/native/libtexwing_core.a" -Xlinker -dead_strip)
 xcrun swiftc "${flags[@]}" Sources/Localization.swift Sources/Engine.swift Tests/EngineTests.swift -o "$BUILD/Tests"
 "$BUILD/Tests"
-# Link JavaScriptCore only in the independent compatibility test.
 bash Tests/NativeParity/run.sh "$BUILD/native/libtexwing_core.a"
 xcrun swiftc "${flags[@]}" "${testlink[@]}" Sources/Localization.swift Sources/Engine.swift Sources/Updates.swift Sources/InputSources.swift Sources/GlobalShortcut.swift Tests/ShortcutTests.swift -o "$BUILD/ShortcutTests"
 "$BUILD/ShortcutTests"

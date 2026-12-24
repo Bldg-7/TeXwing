@@ -101,7 +101,7 @@ TeXwing은 macOS의 언어 설정에 따라 한국어, 영어, 일본어, 중국
 
 ## 개발용 빌드
 
-수식 창, Spotlight 미리보기, 영문 입력기는 `Native/`의 Rust 엔진을 공유합니다. 수식 변환과 자동완성 검색은 Mac에서 실행하며, 앱에 두 가지 글자 스타일의 사전과 명령어 899개를 내장합니다. 설치한 앱을 실행할 때는 Rust와 Node.js가 필요하지 않습니다.
+수식 창, Spotlight 미리보기, 영문 입력기는 `Native/`의 Rust 엔진을 공유합니다. 수식 변환과 자동완성 검색은 Mac에서 실행하며, 앱에 두 가지 글자 스타일의 사전과 명령어 899개를 내장합니다. Rust 도구는 빌드할 때만 필요합니다.
 
 소스에서 빌드하려면 전체 Xcode와 [Rust 및 Cargo](https://rustup.rs/)가 필요합니다. Apple Silicon에서 Rust 1.80.1로 테스트했습니다. Intel을 포함하는 유니버설 빌드는 `rustup target add x86_64-apple-darwin`으로 해당 표준 라이브러리도 준비하세요.
 
@@ -118,10 +118,10 @@ bash Tests/VerifyAppcast.sh
 
 ### 엔진 검증
 
-- `bash build.sh`는 수학체와 일반체의 변환 결과, 진단 유무, 명령어 899개와 후보 정렬 순서를 기존 엔진과 비교합니다. 원문 보존 등 의도적으로 바뀐 동작은 새 기대 결과와 진단 코드로 검사합니다. 세부 내용은 [호환성 검사](Tests/NativeParity/README.md)에 있습니다. 빈 인수를 받은 `\overset{}{}`, `\underset{}{}`, `\stackrel{}{}`는 잘못된 결과 문자열 `undefined`를 생략하고 인수 입력 안내를 표시합니다.
-- Rust 단위 테스트는 `cargo test --locked --manifest-path Native/Cargo.toml`로 실행합니다. C 인터페이스와 입력 길이, 중첩 깊이, 잘못된 수식 처리도 검사합니다.
-- MatTalX나 Sources/Adapter.js의 변환표를 수정하면 Node.js가 설치된 환경에서 `bash Tools/generate-native-data.sh`를 실행해 두 스타일의 사전과 기호 목록을 갱신합니다. `--check`를 붙이면 현재 파일과 비교합니다. 변환 함수의 동작이 바뀐 경우에는 Rust 파서도 수정합니다.
-- [AppKit 메모리 측정 방법](Tests/Memory/README.md)과 [측정값](Tests/Memory/medians.csv)을 참고하세요. XcodeResources/Math.js는 이 비교에 쓰는 1.0.1 기준 파일입니다.
+- `bash build.sh`는 수학체와 일반체에서 각각 수식 변환 1,655건, 명령어 899개의 정보와 순서, 검색 결과 924건을 [기준 데이터](Tests/NativeParity/Fixtures.json)와 비교합니다. 변환 결과는 UTF-8 바이트 단위로 대조하고 첫 진단 코드도 확인합니다. [검사 방법](Tests/NativeParity/README.md)을 참고하세요.
+- `cargo test --locked --manifest-path Native/Cargo.toml`로 사전의 일관성, C 인터페이스, 입력 길이, 중첩 깊이와 잘못된 수식 처리를 검사합니다.
+- 명령어와 자동완성 정보는 `Native/data/italic.json`과 `Native/data/roman.json`에서 직접 관리합니다. 글꼴과 기호 대응표는 `Native/data/extras.rs`, 추천 순서와 설명은 `Native/src/data.rs`에 있습니다. 동작을 바꿀 때는 의도한 결과를 검토한 후 해당 테스트 데이터도 수정하세요.
+- 빌드 후 `bash Tests/Memory/run.sh`로 [AppKit 메모리를 측정](Tests/Memory/README.md)할 수 있습니다. [Rust 전환 당시 측정값](Tests/Memory/medians.csv)은 별도로 보존합니다.
 
 ## 배포와 자동 업데이트
 
@@ -140,7 +140,7 @@ bash Tools/release.sh --notarize "notary-profile"
 ## 출처
 
 - [LaTeX Project 문자 로고 안내](https://www.latex-project.org/about/logos/) · [LaTeX.svg 원본](https://commons.wikimedia.org/wiki/File:LaTeX_logo.svg) · pdfLaTeX로 조판한 공개 벡터에 크기 조절용 viewBox를 추가했습니다.
-- [MatTalX](https://github.com/samueleblanc/MatTalX) — © 2022 Samuel Leblanc, MIT. 원본 core.js, completion.js와 라이선스를 Vendor/MatTalX에 포함했습니다. MatTalX에서 추출한 사전을 Rust 엔진에 내장했습니다. JavaScriptCore는 기존 동작과 비교하는 테스트에서만 사용합니다.
+- [MatTalX](https://github.com/samueleblanc/MatTalX) — © 2022 Samuel Leblanc, [MIT 라이선스](XcodeResources/MatTalX-LICENSE.txt). Rust 엔진의 사전과 기호 대응표에 MatTalX에서 추출한 데이터를 사용합니다.
 - [Rust 엔진 의존성 라이선스](XcodeResources/Rust-LICENSES.txt)
 - [Apple Spotlight 동작과 빠른 키](https://support.apple.com/ko-kr/guide/mac-help/mchl4953dfeb/mac) · [App Intents 개발 가이드](https://developer.apple.com/videos/play/wwdc2025/260/)
 - [AppKit의 NSGlassEffectView](https://developer.apple.com/documentation/appkit/nsglasseffectview) · [Spotlight 화면 참고 이미지](https://www.apple.com/newsroom/images/2025/09/new-versions-of-apples-software-platforms-are-available-today/article/Apple-OS-availability-macOS-Tahoe-26-Spotlight_big.jpg.large_2x.jpg)

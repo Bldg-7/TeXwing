@@ -31,6 +31,30 @@ fn both_alphabets_have_the_same_commands() {
 }
 
 #[test]
+fn native_dictionary_tables_are_consistent() {
+    for (italic, alpha, letter) in [(true, "𝛼", "𝑓"), (false, "α", "f")] {
+        let engine = Engine::new(italic).unwrap();
+        let d = &engine.dict;
+        assert_eq!(d.commands[r"\alpha"], alpha);
+        assert_eq!(d.commands[r"\;"], "✐✐");
+        assert_eq!(d.letters["f"], letter);
+        assert_eq!(d.bb["R"], "ℝ");
+        assert_eq!(d.cal["P"], "𝒫");
+        assert_eq!(engine.convert(r"\textsc{v}"), clean("ᴠ"));
+        let hints = d
+            .hints
+            .iter()
+            .map(|h| h.name.as_str())
+            .collect::<std::collections::HashSet<_>>();
+        assert_eq!(hints.len(), d.hints.len());
+        assert!(d
+            .hints
+            .iter()
+            .any(|h| h.name == r"\alpha" && h.glyph == alpha));
+    }
+}
+
+#[test]
 fn compact_operator_spacing_is_per_conversion() {
     let engine = Engine::new(true).unwrap();
     for (source, spaced, compact) in [

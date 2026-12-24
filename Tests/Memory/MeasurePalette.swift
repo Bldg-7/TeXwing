@@ -1,27 +1,6 @@
 import AppKit
 import Darwin
 
-#if JS_BASELINE
-// The archived 1.0.1 engine always uses automatic spacing.
-extension MathEngine {
-    static var usesOperatorSpacing = true
-}
-// Adapt the archived single-warning API without modifying the baseline.
-struct LegacyDiagnostic {
-    enum Severity { case warning, error }
-    let message: String
-    let severity = Severity.warning
-}
-extension Conversion {
-    var canCommit: Bool { warning == nil && !text.isEmpty }
-    var diagnosticSummary: String? { warning }
-    var incompleteMessage: String? { nil }
-    var diagnostics: [LegacyDiagnostic] {
-        warning.map { [LegacyDiagnostic(message: $0)] } ?? []
-    }
-}
-#endif
-
 private func footprint() -> UInt64 {
     var vm = task_vm_info_data_t()
     let capacity = MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size
@@ -39,7 +18,7 @@ private func footprint() -> UInt64 {
     @MainActor static func main() {
         // No app delegate, event loop, window presentation, clipboard, shortcuts or updates.
         _ = NSApplication.shared
-        precondition(MathEngine.usesMathLetters)
+        precondition(MathEngine.usesMathLetters && MathEngine.usesOperatorSpacing)
         let spotlight = !CommandLine.arguments.contains("--direct")
         let rows = [
             ("f(x) \\in \\mathbb{R}", "𝑓(𝑥) ∈ ℝ"), ("A_1 \\cup A_2", "𝐴₁∪𝐴₂"),
@@ -77,7 +56,7 @@ private func footprint() -> UInt64 {
         } else {
             samples.append(contentsOf: [0,0])
         }
-        let palette = autoreleasepool { Palette() }
+        let palette = autoreleasepool { Palette(copyText: { _ in fatalError("Unexpected copy") }) }
         precondition(MathEngine.shared.commands.count == 899)
         let host = palette.panel.contentView!
         let glass = host.subviews.compactMap { $0 as? NSGlassEffectView }.first!

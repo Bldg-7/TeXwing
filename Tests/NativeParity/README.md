@@ -1,17 +1,22 @@
-# Native engine parity checks
+# Native engine regression tests
 
-Run from the project root on macOS with Xcode command line tools and Rust.
+Run `bash build.sh` at the repository root, or run this suite alone on macOS with Xcode and Rust.
 
 ```sh
 cargo build --locked --release --manifest-path Native/Cargo.toml --target-dir .build/parity
-Tests/NativeParity/run.sh .build/parity/release/libtexwing_core.a --probe
+bash Tests/NativeParity/run.sh .build/parity/release/libtexwing_core.a --verbose
 ```
 
-The script links the app's Swift adapter and Rust static library into a test executable. It also compiles a separate copy of the original Swift adapter and creates the JavaScriptCore reference from the vendored MatTalX sources with `Tools/bundle.sh`. The test never launches or installs the app.
+The runner links the app’s Swift adapter and Rust static library. It runs in a temporary directory with operator spacing enabled. It never installs or launches the app. Without `--verbose`, failures are limited to five examples per category.
 
-- Core checks run in math and roman modes. They compare converted UTF-8 bytes and the presence of a diagnostic, all hint fields and order, and candidate names in search-result order. The inputs include 90 partial and complete keystrokes, 56 benchmark expressions, 50 extended syntax cases, 56 additional realistic formulas and 432 combinations. A difference returns a nonzero exit status.
-- Intentional changes such as preserving complete unsupported scripts and annotations are checked against explicit text and diagnostic codes in `revised`. The Rust and Swift tests cover severity, original UTF-16 ranges, localization, and whether the result can be committed.
-- `--probe` also reports legacy text differences without changing the exit status. For three empty two-argument stacking commands, the original converter prints the literal word `undefined`. The core suite checks the warning for these commands. The probe reports the string difference separately.
-- `--verbose` prints every difference. The default limit is five per category.
+## Reference data
 
-Some inputs occur in more than one category. Counts are for regression testing only.
+[Fixtures.json](Fixtures.json) preserves the reference results from the [v1.2 comparison suite](https://github.com/Bldg-7/TeXwing/tree/v1.2/Tests/NativeParity). The previous engine provided command metadata, query ordering and conversion text. The v1.2 suite supplied intentional changes to the text, and its native engine supplied diagnostic codes after comparison. Empty stacking commands must return empty text, report `empty_argument` and prevent committing.
+
+Both math and roman styles run the same checks.
+
+- **1,655 conversions** compare UTF-8 bytes and the first diagnostic code. An absent `status` means success, and `pending` means incomplete input. Two overlong inputs are constructed in Swift. Three preview checks also verify that overriding a style leaves the default unchanged.
+- **899 hints** check names, insertion text, glyphs, descriptions, rank and ordering. A missing `roman` field means the same text or glyph applies to both styles.
+- **924 searches** check the full list of command names in order. The empty query and a single backslash use the complete hint list.
+
+For intentional behavior changes, edit the affected expectations independently of the implementation. Keep the inventory checks in Parity.swift in sync when adding cases. Never regenerate expected results from the engine under test.
